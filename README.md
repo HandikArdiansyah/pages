@@ -1,1 +1,1 @@
-# ndikard.github.io
+# just a pages
