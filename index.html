@@ -35,9 +35,6 @@
     };
   </script>
 
-  <!-- Three.js (WebGL CDN) -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-
   <style>
     :root {
       --bg-base: #FAFCE8;
@@ -62,32 +59,31 @@
       min-height: 100vh;
     }
 
-    /* Fullscreen Massive 3D Background Stage */
-    #bg-3d-stage {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    /* Subtle Editorial Grid Overlay */
+    /* Subtle Editorial Grid Background */
     .editorial-grid {
       background-image:
-        linear-gradient(to right, rgba(74, 20, 20, 0.048) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(74, 20, 20, 0.048) 1px, transparent 1px);
+        linear-gradient(to right, rgba(74, 20, 20, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(74, 20, 20, 0.055) 1px, transparent 1px);
       background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 58%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 58%, transparent 100%);
+      mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 55%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 55%, transparent 100%);
+    }
+
+    /* Ambient Glow Blobs */
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(24px, -18px) scale(1.06); }
+    }
+    .ambient-orb {
+      animation: floatSlow 14s ease-in-out infinite;
     }
 
     /* Floating Navigation Pill & Active Slider */
     .nav-pill-track {
-      background: rgba(255, 255, 250, 0.84);
+      background: rgba(255, 255, 250, 0.85);
       border: 1px solid rgba(74, 20, 20, 0.16);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
     }
 
     #nav-indicator,
@@ -97,20 +93,17 @@
                   opacity 0.25s ease;
     }
 
-    /* Bento Card with Light-Mode Mouse-Follow Spotlight + 3D Perspective Tilt */
+    /* Bento Card with Light-Mode Mouse-Follow Spotlight */
     .bento-card {
       position: relative;
-      background: linear-gradient(180deg, rgba(255, 255, 252, 0.92) 0%, rgba(244, 249, 242, 0.86) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 252, 0.96) 0%, rgba(244, 249, 242, 0.92) 100%);
       border: 1px solid var(--border-subtle);
       overflow: hidden;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 14px 36px -18px rgba(74, 20, 20, 0.24);
-      transform-style: preserve-3d;
+      box-shadow: 0 10px 30px -18px rgba(74, 20, 20, 0.2);
       transition:
         border-color 0.35s ease,
         box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
@@ -121,9 +114,9 @@
       border-radius: inherit;
       padding: 1.5px;
       background: radial-gradient(
-        460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        var(--glow-color, rgba(201, 78, 78, 0.6)),
-        transparent 62%
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--glow-color, rgba(201, 78, 78, 0.55)),
+        transparent 60%
       );
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
@@ -138,9 +131,9 @@
       position: absolute;
       inset: 0;
       background: radial-gradient(
-        380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        var(--spot-color, rgba(183, 218, 187, 0.34)),
-        transparent 68%
+        340px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--spot-color, rgba(183, 218, 187, 0.28)),
+        transparent 65%
       );
       opacity: 0;
       transition: opacity 0.35s ease;
@@ -153,39 +146,8 @@
     }
 
     .bento-card:hover {
-      border-color: rgba(74, 20, 20, 0.32);
-      box-shadow: 0 28px 58px -22px rgba(74, 20, 20, 0.34);
-    }
-
-    /* Hero Massive 3D Core Stage */
-    #hero-3d-wrap {
-      position: relative;
-      width: 100%;
-      height: 360px;
-      border-radius: 2rem;
-      background:
-        radial-gradient(circle at 50% 44%, rgba(183, 218, 187, 0.34) 0%, rgba(255, 255, 252, 0.62) 56%, rgba(255, 255, 252, 0.14) 100%);
-      border: 1px solid rgba(74, 20, 20, 0.16);
-      box-shadow:
-        0 26px 70px -28px rgba(74, 20, 20, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
-      overflow: hidden;
-      cursor: grab;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-    }
-    #hero-3d-wrap:active {
-      cursor: grabbing;
-    }
-    @media (min-width: 1024px) {
-      #hero-3d-wrap {
-        height: 460px;
-      }
-    }
-    #hero-3d-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
+      border-color: rgba(74, 20, 20, 0.28);
+      box-shadow: 0 22px 46px -22px rgba(74, 20, 20, 0.28);
     }
 
     /* Morphing CTA Button (Pill -> Expanded Bar) */
@@ -239,9 +201,9 @@
     /* Scroll Reveal */
     .reveal {
       opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .reveal.is-visible {
       opacity: 1;
@@ -316,10 +278,11 @@
 </head>
 <body class="antialiased selection:bg-mint/70 selection:text-burgundy">
 
-  <!-- Fullscreen 3D Architectural Field + Editorial Grid -->
+  <!-- Background Atmosphere -->
   <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-    <canvas id="bg-3d-stage" aria-hidden="true"></canvas>
     <div class="editorial-grid absolute inset-0"></div>
+    <div class="ambient-orb absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-mint/55 blur-[110px]" style="animation-delay: -5s;"></div>
+    <div class="ambient-orb absolute bottom-0 left-10 w-[24rem] h-[24rem] rounded-full bg-crimson/12 blur-[110px]" style="animation-delay: -9s;"></div>
   </div>
 
   <!-- 1. Floating Header / Navigation Pill -->
@@ -375,97 +338,64 @@
   <!-- Main Content -->
   <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-16">
 
-    <!-- 2. Hero Section (Split: Left Intro + Right Massive Three.js 3D Core) -->
+    <!-- 2. Hero Section -->
     <section id="overview" class="reveal is-visible mb-16 sm:mb-24 scroll-mt-28">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        <!-- Left Column -->
-        <div class="lg:col-span-6 flex flex-col items-start gap-6">
-          <!-- Status Pill -->
-          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/85 border border-burgundy/15 shadow-sm text-xs font-mono text-burgundy">
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-crimson opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-crimson"></span>
-            </span>
-            <span>github.com/HandikArdiansyah</span>
-          </div>
-
-          <h1 class="font-display text-4xl sm:text-6xl lg:text-[4rem] font-bold tracking-tight text-burgundy leading-[1.04]">
-            Handik Ardiansyah
-            <span class="block mt-2 text-crimson">
-              Systems & Web Builder.
-            </span>
-          </h1>
-
-          <p class="text-base sm:text-lg text-burgundy/75 leading-relaxed max-w-xl">
-            Merancang sistem inventaris bahan baku, kustomisasi dashboard admin operasional, dan eksperimen instalasi teknis yang terstruktur. Klik setiap kartu proyek di bawah untuk membuka detail lengkap langsung di halaman.
-          </p>
-
-          <!-- Morphing CTA Buttons -->
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button
-              id="cta-explore"
-              class="morph-btn px-6 py-3 rounded-full bg-crimson hover:bg-[#b84242] text-cream font-semibold text-sm shadow-lg shadow-crimson/25"
-            >
-              <span>Jelajahi Repo</span>
-              <span class="morph-extra font-mono text-xs opacity-95">→ 3 Proyek</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-
-            <a
-              href="https://github.com/HandikArdiansyah"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="morph-btn px-5 py-3 rounded-full bg-white/90 border border-burgundy/20 text-burgundy hover:bg-mint/70 hover:border-burgundy/30 text-sm font-medium shadow-sm"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.38-3.87-1.38-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
-              </svg>
-              <span>Lihat Profil GitHub</span>
-              <span class="morph-extra font-mono text-xs">↗</span>
-            </a>
-          </div>
+      <div class="flex flex-col items-start gap-6 max-w-3xl">
+        <!-- Status Pill -->
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/85 border border-burgundy/15 shadow-sm text-xs font-mono text-burgundy">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-crimson opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-crimson"></span>
+          </span>
+          <span>github.com/HandikArdiansyah</span>
         </div>
 
-        <!-- Right Column: Massive Interactive Three.js 3D Architecture Core -->
-        <div class="lg:col-span-6">
-          <div id="hero-3d-wrap" aria-label="Visualisasi 3D arsitektur masif dengan cincin gyro, partikel, dan node terhubung">
-            <canvas id="hero-3d-canvas"></canvas>
+        <h1 class="font-display text-4xl sm:text-6xl lg:text-[4.2rem] font-bold tracking-tight text-burgundy leading-[1.05]">
+          Handik Ardiansyah
+          <span class="block mt-2 text-crimson">
+            Systems & Web Builder.
+          </span>
+        </h1>
 
-            <!-- Mode Switcher Pill Overlay -->
-            <div class="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2 z-10">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 border border-burgundy/15 text-[10px] font-mono text-burgundy shadow-sm backdrop-blur-md">
-                <span class="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse"></span>
-                3D CORE · WEBGL
-              </span>
+        <p class="text-base sm:text-lg text-burgundy/75 leading-relaxed max-w-2xl">
+          Merancang sistem inventaris bahan baku, kustomisasi dashboard admin operasional, dan eksperimen instalasi teknis yang terstruktur. Klik setiap kartu proyek di bawah untuk membuka detail lengkap langsung di halaman.
+        </p>
 
-              <div id="core-mode-switch" class="inline-flex items-center p-0.5 rounded-full bg-white/85 border border-burgundy/15 shadow-sm backdrop-blur-md text-[10px] font-mono">
-                <button data-mode="matrix" class="core-mode-btn px-2.5 py-1 rounded-full bg-crimson text-cream font-semibold transition-colors">Matrix</button>
-                <button data-mode="explode" class="core-mode-btn px-2.5 py-1 rounded-full text-burgundy/75 hover:text-burgundy transition-colors">Explode</button>
-                <button data-mode="pulse" class="core-mode-btn px-2.5 py-1 rounded-full text-burgundy/75 hover:text-burgundy transition-colors">Pulse</button>
-              </div>
-            </div>
+        <!-- Morphing CTA Buttons -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            id="cta-explore"
+            class="morph-btn px-6 py-3 rounded-full bg-crimson hover:bg-[#b84242] text-cream font-semibold text-sm shadow-lg shadow-crimson/25"
+          >
+            <span>Jelajahi Repo</span>
+            <span class="morph-extra font-mono text-xs opacity-95">→ 3 Proyek</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
 
-            <div class="pointer-events-none absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[10px] font-mono text-burgundy/65">
-              <span>drag untuk memutar · scroll untuk depth</span>
-              <span id="core-focus-label" class="text-crimson font-semibold">NODE: SYSTEM MESH</span>
-            </div>
-          </div>
+          <a
+            href="https://github.com/HandikArdiansyah"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="morph-btn px-5 py-3 rounded-full bg-white/90 border border-burgundy/20 text-burgundy hover:bg-mint/70 hover:border-burgundy/30 text-sm font-medium shadow-sm"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.38-3.87-1.38-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+            <span>Lihat Profil GitHub</span>
+            <span class="morph-extra font-mono text-xs">↗</span>
+          </a>
         </div>
       </div>
 
       <!-- Compact Summary Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mt-10">
-        <div class="rounded-2xl bg-white/82 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 mt-10">
+        <div class="rounded-2xl bg-white/80 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
           <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Repositories</span>
           <span class="font-display text-2xl font-bold text-burgundy">03 <span class="text-xs font-mono font-normal text-crimson">featured</span></span>
         </div>
-        <div class="rounded-2xl bg-mint/40 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Core Focus</span>
-          <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Inventory & Admin UI</span>
-        </div>
-        <div class="col-span-2 sm:col-span-1 rounded-2xl bg-cream/70 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
+        <div class="rounded-2xl bg-cream/65 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
           <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Lab Status</span>
           <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Active Documentation</span>
         </div>
@@ -485,7 +415,7 @@
         <!-- Sliding Filter Pill -->
         <div
           id="filter-container"
-          class="relative inline-flex items-center p-1 rounded-full bg-white/85 border border-burgundy/15 shadow-sm self-start sm:self-auto backdrop-blur-md"
+          class="relative inline-flex items-center p-1 rounded-full bg-white/85 border border-burgundy/15 shadow-sm self-start sm:self-auto"
           role="tablist"
           aria-label="Filter Repositories"
         >
@@ -517,7 +447,7 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail raw-material-inventory"
-          style="--glow-color: rgba(74, 20, 20, 0.36); --spot-color: rgba(183, 218, 187, 0.36);"
+          style="--glow-color: rgba(74, 20, 20, 0.32); --spot-color: rgba(183, 218, 187, 0.35);"
           class="bento-card repo-card md:col-span-7 rounded-3xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[270px] focus:outline-none focus:ring-2 focus:ring-crimson/60"
         >
           <div>
@@ -543,7 +473,7 @@
           </div>
 
           <!-- Mini Stock Flow Visual -->
-          <div class="mt-6 rounded-2xl bg-[#EEF5EC]/90 border border-burgundy/10 p-4">
+          <div class="mt-6 rounded-2xl bg-[#EEF5EC] border border-burgundy/10 p-4">
             <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
               <span>Material Flow Pipeline</span>
               <span class="text-burgundy font-semibold">IN → STOCK → OUT</span>
@@ -571,7 +501,7 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail adminlte"
-          style="--glow-color: rgba(201, 78, 78, 0.55); --spot-color: rgba(201, 78, 78, 0.14);"
+          style="--glow-color: rgba(201, 78, 78, 0.5); --spot-color: rgba(201, 78, 78, 0.12);"
           class="bento-card repo-card md:col-span-5 rounded-3xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[270px] focus:outline-none focus:ring-2 focus:ring-crimson/70"
         >
           <div>
@@ -597,7 +527,7 @@
           </div>
 
           <!-- Mini Dashboard Bars Visual -->
-          <div class="mt-6 rounded-2xl bg-[#FAF6EB]/90 border border-burgundy/10 p-4">
+          <div class="mt-6 rounded-2xl bg-[#FAF6EB] border border-burgundy/10 p-4">
             <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
               <span>Panel Telemetry</span>
               <span class="text-crimson font-semibold">UI Modules</span>
@@ -621,7 +551,7 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail installation-lab"
-          style="--glow-color: rgba(201, 78, 78, 0.44); --spot-color: rgba(183, 218, 187, 0.3);"
+          style="--glow-color: rgba(201, 78, 78, 0.4); --spot-color: rgba(183, 218, 187, 0.28);"
           class="bento-card repo-card md:col-span-12 rounded-3xl p-6 sm:p-7 cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 items-center focus:outline-none focus:ring-2 focus:ring-crimson/60"
         >
           <div class="lg:col-span-7">
@@ -647,7 +577,7 @@
           </div>
 
           <!-- Mini Terminal / Lab Pulse -->
-          <div class="lg:col-span-5 rounded-2xl bg-[#FBFDF1]/95 border border-burgundy/15 p-4 font-mono text-xs leading-relaxed shadow-inner">
+          <div class="lg:col-span-5 rounded-2xl bg-[#FBFDF1] border border-burgundy/15 p-4 font-mono text-xs leading-relaxed shadow-inner">
             <div class="flex items-center gap-1.5 mb-3 pb-2 border-b border-burgundy/10">
               <span class="w-2.5 h-2.5 rounded-full bg-crimson"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-cream border border-burgundy/25"></span>
@@ -675,7 +605,7 @@
   </main>
 
   <!-- 5. Minimal Footer -->
-  <footer class="relative z-10 border-t border-burgundy/12 mt-8 backdrop-blur-sm">
+  <footer class="relative z-10 border-t border-burgundy/12 mt-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-center">
       <a
         href="https://github.com/HandikArdiansyah"
@@ -779,336 +709,6 @@
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Shared 3D bridge so cards, scroll, and modes can drive the massive Three.js core
-    const sceneBridge = {
-      mode: 'matrix',
-      focusRepo: null,
-      scrollProgress: 0,
-      pulseEnergy: 0,
-      setFocus(repoKey) {
-        this.focusRepo = repoKey;
-        this.pulseEnergy = 1.0;
-        const label = document.getElementById('core-focus-label');
-        if (!label) return;
-        if (repoKey === 'raw-material-inventory') label.textContent = 'NODE: INVENTORY RING';
-        else if (repoKey === 'adminlte') label.textContent = 'NODE: TELEMETRY CORE';
-        else if (repoKey === 'installation-lab') label.textContent = 'NODE: LAB MATRIX';
-        else label.textContent = 'NODE: SYSTEM MESH';
-      },
-    };
-
-    // --- 0A. Massive Interactive Hero 3D Core (Gyroscope Rings + Explodable Layers + Nodes + Particles) ---
-    (function initHero3D() {
-      const wrap = document.getElementById('hero-3d-wrap');
-      const canvas = document.getElementById('hero-3d-canvas');
-      if (!wrap || !canvas || typeof THREE === 'undefined') return;
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(44, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
-      camera.position.z = 6.2;
-
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
-
-      const COLOR_BURGUNDY = 0x4a1414;
-      const COLOR_CRIMSON = 0xc94e4e;
-      const COLOR_MINT = 0xb7dabb;
-
-      // Lighting
-      scene.add(new THREE.AmbientLight(0xffffff, 0.95));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
-      keyLight.position.set(5, 6, 7);
-      scene.add(keyLight);
-      const rimLight = new THREE.DirectionalLight(COLOR_CRIMSON, 0.45);
-      rimLight.position.set(-5, -3, 4);
-      scene.add(rimLight);
-
-      const coreGroup = new THREE.Group();
-      scene.add(coreGroup);
-
-      // 1. Multi-layer architectural icosahedron cage
-      const outerGeo = new THREE.IcosahedronGeometry(1.75, 1);
-      const outerWire = new THREE.LineSegments(
-        new THREE.WireframeGeometry(outerGeo),
-        new THREE.LineBasicMaterial({ color: COLOR_BURGUNDY, transparent: true, opacity: 0.34 })
-      );
-      coreGroup.add(outerWire);
-
-      // 2. Explodable 3-tier system slabs (Inventory -> Dashboard -> Lab)
-      const layerGroup = new THREE.Group();
-      coreGroup.add(layerGroup);
-
-      const layerSpecs = [
-        { y: 0.62, color: COLOR_MINT, radius: 1.02, name: 'raw-material-inventory' },
-        { y: 0.0, color: COLOR_CRIMSON, radius: 1.14, name: 'adminlte' },
-        { y: -0.62, color: COLOR_BURGUNDY, radius: 0.94, name: 'installation-lab' },
-      ];
-      const layers = layerSpecs.map((spec) => {
-        const geo = new THREE.CylinderGeometry(spec.radius, spec.radius, 0.14, 6);
-        const mat = new THREE.MeshStandardMaterial({
-          color: spec.color,
-          roughness: 0.35,
-          metalness: 0.12,
-          transparent: true,
-          opacity: 0.56,
-          flatShading: true,
-        });
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.y = spec.y;
-        const edges = new THREE.LineSegments(
-          new THREE.EdgesGeometry(geo),
-          new THREE.LineBasicMaterial({ color: COLOR_BURGUNDY, transparent: true, opacity: 0.5 })
-        );
-        mesh.add(edges);
-        layerGroup.add(mesh);
-        return { mesh, baseY: spec.y, spec };
-      });
-
-      // 3. Gimbal Gyroscope Rings
-      const gyro1 = new THREE.Mesh(
-        new THREE.TorusGeometry(2.28, 0.024, 14, 128),
-        new THREE.MeshStandardMaterial({ color: COLOR_CRIMSON, roughness: 0.3, metalness: 0.25 })
-      );
-      gyro1.rotation.set(Math.PI * 0.34, Math.PI * 0.12, 0);
-      coreGroup.add(gyro1);
-
-      const gyro2 = new THREE.Mesh(
-        new THREE.TorusGeometry(2.62, 0.016, 12, 128),
-        new THREE.MeshBasicMaterial({ color: COLOR_BURGUNDY, transparent: true, opacity: 0.32 })
-      );
-      gyro2.rotation.set(-Math.PI * 0.28, Math.PI * 0.42, 0);
-      coreGroup.add(gyro2);
-
-      const gyro3 = new THREE.Mesh(
-        new THREE.TorusGeometry(1.38, 0.014, 10, 96),
-        new THREE.MeshBasicMaterial({ color: COLOR_MINT, transparent: true, opacity: 0.72 })
-      );
-      gyro3.rotation.set(Math.PI * 0.5, 0, 0);
-      coreGroup.add(gyro3);
-
-      // 4. Interconnected Constellation Nodes + Dynamic Edges
-      const nodeCount = 44;
-      const nodeGroup = new THREE.Group();
-      coreGroup.add(nodeGroup);
-
-      const nodeData = [];
-      const sphereGeo = new THREE.SphereGeometry(0.068, 14, 14);
-      const mats = [
-        new THREE.MeshBasicMaterial({ color: COLOR_BURGUNDY }),
-        new THREE.MeshBasicMaterial({ color: COLOR_CRIMSON }),
-        new THREE.MeshBasicMaterial({ color: COLOR_MINT }),
-      ];
-
-      for (let i = 0; i < nodeCount; i++) {
-        const phi = Math.acos(1 - (2 * (i + 0.5)) / nodeCount);
-        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-        const r = 1.98 + (i % 3) * 0.22;
-        const basePos = new THREE.Vector3(
-          r * Math.sin(phi) * Math.cos(theta),
-          r * Math.sin(phi) * Math.sin(theta),
-          r * Math.cos(phi)
-        );
-        const mesh = new THREE.Mesh(sphereGeo, mats[i % 3]);
-        mesh.position.copy(basePos);
-        nodeGroup.add(mesh);
-        nodeData.push({ mesh, basePos, phase: i * 0.65 });
-      }
-
-      const linePts = [];
-      for (let i = 0; i < nodeData.length; i++) {
-        for (let j = i + 1; j < nodeData.length; j++) {
-          if (nodeData[i].basePos.distanceTo(nodeData[j].basePos) <= 1.48) {
-            linePts.push(
-              nodeData[i].basePos.x, nodeData[i].basePos.y, nodeData[i].basePos.z,
-              nodeData[j].basePos.x, nodeData[j].basePos.y, nodeData[j].basePos.z
-            );
-          }
-        }
-      }
-      const edges = new THREE.LineSegments(
-        new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(linePts, 3)),
-        new THREE.LineBasicMaterial({ color: COLOR_CRIMSON, transparent: true, opacity: 0.34 })
-      );
-      nodeGroup.add(edges);
-
-      // 5. Orbiting Micro-Particle Cloud
-      const pCount = 260;
-      const pPositions = new Float32Array(pCount * 3);
-      for (let i = 0; i < pCount; i++) {
-        const radius = 2.6 + Math.random() * 1.85;
-        const u = Math.random();
-        const v = Math.random();
-        const theta = u * 2.0 * Math.PI;
-        const phi = Math.acos(2.0 * v - 1.0);
-        pPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-        pPositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-        pPositions[i * 3 + 2] = radius * Math.cos(phi);
-      }
-      const particlePoints = new THREE.Points(
-        new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pPositions, 3)),
-        new THREE.PointsMaterial({ color: COLOR_BURGUNDY, size: 0.036, transparent: true, opacity: 0.38 })
-      );
-      scene.add(particlePoints);
-
-      // Drag & pointer parallax
-      let isDragging = false;
-      let prevX = 0;
-      let prevY = 0;
-      let dragRotX = 0;
-      let dragRotY = 0;
-      let ptrX = 0;
-      let ptrY = 0;
-      let smoothX = 0;
-      let smoothY = 0;
-
-      wrap.addEventListener('pointerdown', (e) => {
-        isDragging = true;
-        prevX = e.clientX;
-        prevY = e.clientY;
-      });
-      window.addEventListener('pointerup', () => { isDragging = false; });
-      window.addEventListener('pointermove', (e) => {
-        const rect = wrap.getBoundingClientRect();
-        ptrX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-        ptrY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
-        if (isDragging) {
-          dragRotY += (e.clientX - prevX) * 0.008;
-          dragRotX += (e.clientY - prevY) * 0.008;
-          prevX = e.clientX;
-          prevY = e.clientY;
-        }
-      }, { passive: true });
-
-      // Mode buttons
-      const modeBtns = Array.from(document.querySelectorAll('.core-mode-btn'));
-      modeBtns.forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          sceneBridge.mode = btn.dataset.mode;
-          sceneBridge.pulseEnergy = 1.0;
-          modeBtns.forEach((b) => {
-            b.classList.remove('bg-crimson', 'text-cream', 'font-semibold');
-            b.classList.add('text-burgundy/75');
-          });
-          btn.classList.add('bg-crimson', 'text-cream', 'font-semibold');
-          btn.classList.remove('text-burgundy/75');
-        });
-      });
-
-      function resize() {
-        const w = wrap.clientWidth;
-        const h = wrap.clientHeight;
-        if (!w || !h) return;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h, false);
-      }
-      if ('ResizeObserver' in window) {
-        new ResizeObserver(resize).observe(wrap);
-      } else {
-        window.addEventListener('resize', resize);
-      }
-
-      const clock = new THREE.Clock();
-      function animate() {
-        const t = clock.getElapsedTime();
-        smoothX += (ptrX - smoothX) * 0.05;
-        smoothY += (ptrY - smoothY) * 0.05;
-        sceneBridge.pulseEnergy = Math.max(0, sceneBridge.pulseEnergy - 0.018);
-
-        const explodeFactor = sceneBridge.mode === 'explode' ? 1.85 : sceneBridge.mode === 'pulse' ? 1.25 : 1.0;
-        const pulseScale = 1 + Math.sin(t * (sceneBridge.mode === 'pulse' ? 4.2 : 1.6)) * 0.045 + sceneBridge.pulseEnergy * 0.08;
-
-        if (!prefersReducedMotion) {
-          coreGroup.rotation.y = t * 0.17 + dragRotY + smoothX * 0.55;
-          coreGroup.rotation.x = Math.sin(t * 0.25) * 0.12 + dragRotX + smoothY * 0.35;
-          coreGroup.scale.setScalar(pulseScale);
-
-          gyro1.rotation.z = t * 0.36;
-          gyro2.rotation.x = -t * 0.26;
-          gyro3.rotation.y = t * 0.52;
-
-          outerWire.rotation.y = -t * 0.14;
-          particlePoints.rotation.y = t * 0.045 + sceneBridge.scrollProgress * 1.4;
-          particlePoints.rotation.x = sceneBridge.scrollProgress * 0.5;
-
-          layers.forEach((item, idx) => {
-            const targetY = item.baseY * explodeFactor;
-            item.mesh.position.y += (targetY - item.mesh.position.y) * 0.08;
-            item.mesh.rotation.y = t * (0.25 + idx * 0.12);
-            const isFocused = sceneBridge.focusRepo === item.spec.name;
-            item.mesh.scale.lerp(new THREE.Vector3(isFocused ? 1.18 : 1, 1, isFocused ? 1.18 : 1), 0.1);
-          });
-
-          nodeData.forEach((nd) => {
-            const spread = sceneBridge.mode === 'explode' ? 1.18 : 1.0;
-            const wave = 1 + Math.sin(t * 2.1 + nd.phase) * 0.035;
-            nd.mesh.position.copy(nd.basePos).multiplyScalar(spread * wave);
-          });
-        }
-
-        renderer.render(scene, camera);
-        if (!prefersReducedMotion) requestAnimationFrame(animate);
-      }
-      animate();
-    })();
-
-    // --- 0B. Fullscreen Ambient 3D Depth Field (Scroll-Reactive) ---
-    (function initAmbient3D() {
-      const canvas = document.getElementById('bg-3d-stage');
-      if (!canvas || typeof THREE === 'undefined' || prefersReducedMotion) return;
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.z = 12;
-
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
-
-      const count = 180;
-      const positions = new Float32Array(count * 3);
-      for (let i = 0; i < count; i++) {
-        positions[i * 3] = (Math.random() - 0.5) * 26;
-        positions[i * 3 + 1] = (Math.random() - 0.5) * 18;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 14;
-      }
-      const field = new THREE.Points(
-        new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(positions, 3)),
-        new THREE.PointsMaterial({ color: 0x4a1414, size: 0.055, transparent: true, opacity: 0.14 })
-      );
-      scene.add(field);
-
-      let mouseX = 0;
-      let mouseY = 0;
-      window.addEventListener('pointermove', (e) => {
-        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-      }, { passive: true });
-
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight, false);
-      });
-
-      const clock = new THREE.Clock();
-      function tick() {
-        const t = clock.getElapsedTime();
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        sceneBridge.scrollProgress = window.scrollY / maxScroll;
-
-        field.rotation.y = t * 0.018 + mouseX * 0.14;
-        field.rotation.x = sceneBridge.scrollProgress * 0.35 + mouseY * 0.08;
-        field.position.y = -sceneBridge.scrollProgress * 2.2;
-
-        renderer.render(scene, camera);
-        requestAnimationFrame(tick);
-      }
-      tick();
-    })();
-
     // --- 1. Sliding Pill Helper ---
     function moveSlider(indicator, activeBtn, container) {
       if (!indicator || !activeBtn || !container) return;
@@ -1164,6 +764,7 @@
       const viewportHeight = window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
 
+      // If near the very bottom of the page, highlight the last section
       if (scrollY + viewportHeight >= docHeight - 60) {
         const lastBtn = navButtons[navButtons.length - 1];
         if (lastBtn && !lastBtn.classList.contains('text-cream')) {
@@ -1172,6 +773,7 @@
         return;
       }
 
+      // Trigger line ~35% from top of viewport
       const triggerLine = scrollY + viewportHeight * 0.35;
       let activeIndex = 0;
 
@@ -1234,6 +836,7 @@
       btn.addEventListener('click', () => setActiveFilter(btn));
     });
 
+    // Initialize sliders on load & resize
     function initSliders() {
       const currentNav = navButtons.find((b) => b.classList.contains('text-cream')) || navButtons[0];
       moveSlider(navIndicator, currentNav, navContainer);
@@ -1248,33 +851,12 @@
       moveSlider(filterIndicator, currentFilter, filterContainer);
     });
 
-    // --- 2. Mouse-Follow Spotlight Glow + 3D Perspective Tilt on Bento Cards ---
+    // --- 2. Mouse-Follow Spotlight Glow on Bento Cards ---
     repoCards.forEach((card) => {
       card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty('--mouse-x', `${x}px`);
-        card.style.setProperty('--mouse-y', `${y}px`);
-
-        if (!prefersReducedMotion && activeCardEl !== card) {
-          const rx = ((y / rect.height) - 0.5) * -7;
-          const ry = ((x / rect.width) - 0.5) * 7;
-          card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
-        }
-      });
-
-      card.addEventListener('mouseenter', () => {
-        sceneBridge.setFocus(card.dataset.repo);
-      });
-
-      card.addEventListener('mouseleave', () => {
-        if (activeCardEl !== card) {
-          card.style.transform = '';
-        }
-        if (!activeCardEl) {
-          sceneBridge.setFocus(null);
-        }
+        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
       });
     });
 
@@ -1381,18 +963,8 @@
       if (!data) return;
 
       activeCardEl = card;
-      card.style.transform = '';
-      sceneBridge.setFocus(repoKey);
-      sceneBridge.mode = 'explode';
-      document.querySelectorAll('.core-mode-btn').forEach((b) => {
-        const active = b.dataset.mode === 'explode';
-        b.classList.toggle('bg-crimson', active);
-        b.classList.toggle('text-cream', active);
-        b.classList.toggle('font-semibold', active);
-        b.classList.toggle('text-burgundy/75', !active);
-      });
-
       const accent = accentMap[data.accent];
+
       const firstRect = card.getBoundingClientRect();
 
       detailContent.classList.remove('show-content');
@@ -1410,6 +982,7 @@
       }
 
       const lastRect = detailPanel.getBoundingClientRect();
+
       const deltaX = firstRect.left - lastRect.left;
       const deltaY = firstRect.top - lastRect.top;
       const scaleX = firstRect.width / lastRect.width;
@@ -1435,7 +1008,6 @@
     function closeDetailPanel(instant = false) {
       if (!activeCardEl) return;
       const targetCard = activeCardEl;
-      sceneBridge.setFocus(null);
 
       if (prefersReducedMotion || instant) {
         detailContent.classList.remove('show-content');
@@ -1447,6 +1019,7 @@
       }
 
       detailContent.classList.remove('show-content');
+
       const firstRect = detailPanel.getBoundingClientRect();
 
       bentoGrid.classList.remove('hidden');
