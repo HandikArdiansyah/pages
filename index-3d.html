@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Handik Ardiansyah — Systems & Web Portfolio</title>
+
+  <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            burgundy: '#4A1414',
+            crimson: '#C94E4E',
+            mint: '#B7DABB',
+            cream: '#F8FCAC',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js (lightweight WebGL CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #FAFCE8;
+      --bg-sage: #EEF5EE;
+      --surface-card: rgba(255, 255, 252, 0.88);
+      --border-subtle: rgba(74, 20, 20, 0.14);
+      --accent-maroon: #4A1414;
+      --accent-crimson: #C94E4E;
+      --accent-mint: #B7DABB;
+      --accent-cream: #F8FCAC;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(155deg, #FAFCE8 0%, #F4F9F0 48%, #EEF5EA 100%);
+      color: var(--accent-maroon);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Subtle Editorial Grid Background */
+    .editorial-grid {
+      background-image:
+        linear-gradient(to right, rgba(74, 20, 20, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(74, 20, 20, 0.055) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 55%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 55%, transparent 100%);
+    }
+
+    /* Ambient Glow Blobs */
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(24px, -18px) scale(1.06); }
+    }
+    .ambient-orb {
+      animation: floatSlow 14s ease-in-out infinite;
+    }
+
+    /* Floating Navigation Pill & Active Slider */
+    .nav-pill-track {
+      background: rgba(255, 255, 250, 0.85);
+      border: 1px solid rgba(74, 20, 20, 0.16);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    #nav-indicator,
+    #filter-indicator {
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.25s ease;
+    }
+
+    /* Bento Card with Light-Mode Mouse-Follow Spotlight */
+    .bento-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(255, 255, 252, 0.96) 0%, rgba(244, 249, 242, 0.92) 100%);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      box-shadow: 0 10px 30px -18px rgba(74, 20, 20, 0.2);
+      transition:
+        border-color 0.35s ease,
+        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .bento-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--glow-color, rgba(201, 78, 78, 0.55)),
+        transparent 60%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .bento-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        340px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--spot-color, rgba(183, 218, 187, 0.28)),
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .bento-card:hover::before,
+    .bento-card:hover::after {
+      opacity: 1;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(74, 20, 20, 0.28);
+      box-shadow: 0 22px 46px -22px rgba(74, 20, 20, 0.28);
+    }
+
+    /* Three.js Hero Canvas Container */
+    #hero-3d-wrap {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border-radius: 1.75rem;
+      background: radial-gradient(circle at 50% 45%, rgba(183, 218, 187, 0.26) 0%, rgba(255, 255, 252, 0.55) 68%, rgba(255, 255, 252, 0.15) 100%);
+      border: 1px solid rgba(74, 20, 20, 0.12);
+      overflow: hidden;
+      cursor: grab;
+    }
+    #hero-3d-wrap:active {
+      cursor: grabbing;
+    }
+    @media (min-width: 1024px) {
+      #hero-3d-wrap {
+        height: 360px;
+      }
+    }
+    #hero-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Morphing CTA Button (Pill -> Expanded Bar) */
+    .morph-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      overflow: hidden;
+      transition:
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease,
+        background-color 0.3s ease;
+      will-change: transform;
+    }
+
+    .morph-btn .morph-extra {
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .morph-btn:hover .morph-extra,
+    .morph-btn:focus-visible .morph-extra {
+      max-width: 120px;
+      opacity: 1;
+    }
+
+    .morph-btn:hover {
+      border-radius: 1rem;
+    }
+
+    /* Ripple Effect */
+    .ripple-dot {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.55);
+      transform: scale(0);
+      animation: rippleAnim 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* FLIP Morphing Detail Panel */
+    #morph-detail-panel {
+      transform-origin: top left;
+      will-change: transform, opacity;
+      transition:
+        opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease;
+    }
+
+    .detail-inner-stagger > * {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .detail-inner-stagger.show-content > * {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .detail-inner-stagger.show-content > *:nth-child(1) { transition-delay: 0.08s; }
+    .detail-inner-stagger.show-content > *:nth-child(2) { transition-delay: 0.14s; }
+    .detail-inner-stagger.show-content > *:nth-child(3) { transition-delay: 0.2s; }
+    .detail-inner-stagger.show-content > *:nth-child(4) { transition-delay: 0.26s; }
+
+    /* Mini Visual Animations */
+    @keyframes pulseBar {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.65; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .mini-bar {
+      transform-origin: bottom;
+      animation: pulseBar 2.8s ease-in-out infinite;
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -28; }
+    }
+    .flow-line {
+      stroke-dasharray: 6 8;
+      animation: flowDash 2.2s linear infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blinkCursor 1s steps(1) infinite;
+    }
+
+    /* Respect Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-mint/70 selection:text-burgundy">
+
+  <!-- Background Atmosphere -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="editorial-grid absolute inset-0"></div>
+    <div class="ambient-orb absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-mint/55 blur-[110px]" style="animation-delay: -5s;"></div>
+    <div class="ambient-orb absolute bottom-0 left-10 w-[24rem] h-[24rem] rounded-full bg-crimson/12 blur-[110px]" style="animation-delay: -9s;"></div>
+  </div>
+
+  <!-- 1. Floating Header / Navigation Pill -->
+  <header class="fixed top-4 sm:top-6 inset-x-0 z-50 px-4 flex justify-center">
+    <nav
+      aria-label="Primary Navigation"
+      class="nav-pill-track rounded-full px-2 py-2 flex items-center gap-1 sm:gap-2 shadow-xl shadow-burgundy/10 max-w-full"
+    >
+      <!-- Logo -->
+      <a
+        href="#overview"
+        class="flex items-center gap-2 pl-3 pr-2 sm:pr-3 py-1 rounded-full font-display font-bold tracking-tight text-burgundy hover:text-crimson transition-colors"
+      >
+        <span class="w-7 h-7 rounded-full bg-burgundy text-cream text-xs font-extrabold flex items-center justify-center shadow-md shadow-burgundy/25">
+          HA
+        </span>
+        <span class="hidden sm:inline text-sm">HA.</span>
+      </a>
+
+      <!-- Sliding Nav Items -->
+      <div id="nav-container" class="relative flex items-center p-0.5 rounded-full bg-mint/35 border border-burgundy/10">
+        <div id="nav-indicator" class="absolute top-0.5 bottom-0.5 left-0 rounded-full bg-crimson shadow-sm pointer-events-none"></div>
+
+        <button
+          data-target="#overview"
+          class="nav-item relative z-10 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-cream rounded-full transition-colors whitespace-nowrap"
+        >
+          Overview
+        </button>
+        <button
+          data-target="#repositories"
+          class="nav-item relative z-10 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-burgundy/75 hover:text-burgundy rounded-full transition-colors whitespace-nowrap"
+        >
+          Repositories
+        </button>
+      </div>
+
+      <!-- Direct GitHub Icon/Link -->
+      <a
+        href="https://github.com/HandikArdiansyah"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cream/90 border border-burgundy/15 text-burgundy text-xs font-mono hover:bg-mint hover:border-burgundy/25 transition-all"
+      >
+        <span>GitHub</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 17L17 7M7 7h10v10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-16">
+
+    <!-- 2. Hero Section (Split: Left Intro + Right Three.js 3D Nodes) -->
+    <section id="overview" class="reveal is-visible mb-16 sm:mb-24 scroll-mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <!-- Left Column -->
+        <div class="lg:col-span-7 flex flex-col items-start gap-6">
+          <!-- Status Pill -->
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/85 border border-burgundy/15 shadow-sm text-xs font-mono text-burgundy">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-crimson opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-crimson"></span>
+            </span>
+            <span>github.com/HandikArdiansyah</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-6xl lg:text-[3.9rem] font-bold tracking-tight text-burgundy leading-[1.06]">
+            Handik Ardiansyah
+            <span class="block mt-2 text-crimson">
+              Systems & Web Builder.
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-burgundy/75 leading-relaxed max-w-xl">
+            Merancang sistem inventaris bahan baku, kustomisasi dashboard admin operasional, dan eksperimen instalasi teknis yang terstruktur. Klik setiap kartu proyek di bawah untuk membuka detail lengkap langsung di halaman.
+          </p>
+
+          <!-- Morphing CTA Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              id="cta-explore"
+              class="morph-btn px-6 py-3 rounded-full bg-crimson hover:bg-[#b84242] text-cream font-semibold text-sm shadow-lg shadow-crimson/25"
+            >
+              <span>Jelajahi Repo</span>
+              <span class="morph-extra font-mono text-xs opacity-95">→ 3 Proyek</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <a
+              href="https://github.com/HandikArdiansyah"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="morph-btn px-5 py-3 rounded-full bg-white/90 border border-burgundy/20 text-burgundy hover:bg-mint/70 hover:border-burgundy/30 text-sm font-medium shadow-sm"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.38-3.87-1.38-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+              </svg>
+              <span>Lihat Profil GitHub</span>
+              <span class="morph-extra font-mono text-xs">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Three.js 3D Nodes & Wireframe -->
+        <div class="lg:col-span-5">
+          <div id="hero-3d-wrap" aria-label="Visualisasi 3D interaktif node jaringan sistem">
+            <canvas id="hero-3d-canvas"></canvas>
+            <div class="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono text-burgundy/60">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-crimson"></span>
+                INTERACTIVE 3D
+              </span>
+              <span>gerakkan mouse</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Summary Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mt-10">
+        <div class="rounded-2xl bg-white/80 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Repositories</span>
+          <span class="font-display text-2xl font-bold text-burgundy">03 <span class="text-xs font-mono font-normal text-crimson">featured</span></span>
+        </div>
+        <div class="rounded-2xl bg-mint/35 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Core Focus</span>
+          <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Inventory & Admin UI</span>
+        </div>
+        <div class="col-span-2 sm:col-span-1 rounded-2xl bg-cream/65 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Lab Status</span>
+          <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Active Documentation</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Repositories Section (Filter + Bento Grid + Integrated Morph Panel) -->
+    <section id="repositories" class="reveal mb-12 scroll-mt-28">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-crimson font-semibold">Featured Works</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-burgundy mt-1">
+            Repository
+          </h2>
+        </div>
+
+        <!-- Sliding Filter Pill -->
+        <div
+          id="filter-container"
+          class="relative inline-flex items-center p-1 rounded-full bg-white/85 border border-burgundy/15 shadow-sm self-start sm:self-auto"
+          role="tablist"
+          aria-label="Filter Repositories"
+        >
+          <div id="filter-indicator" class="absolute top-1 bottom-1 left-0 rounded-full bg-crimson pointer-events-none"></div>
+
+          <button data-filter="all" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-cream rounded-full transition-colors">
+            Semua (3)
+          </button>
+          <button data-filter="system" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-burgundy/70 hover:text-burgundy rounded-full transition-colors">
+            System
+          </button>
+          <button data-filter="dashboard" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-burgundy/70 hover:text-burgundy rounded-full transition-colors">
+            Dashboard
+          </button>
+          <button data-filter="lab" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-burgundy/70 hover:text-burgundy rounded-full transition-colors">
+            Lab
+          </button>
+        </div>
+      </div>
+
+      <!-- Bento Grid Container -->
+      <div id="bento-grid" class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 relative">
+
+        <!-- REPO 1: raw-material-inventory -->
+        <article
+          id="card-raw-material"
+          data-repo="raw-material-inventory"
+          data-category="system"
+          tabindex="0"
+          role="button"
+          aria-label="Buka detail raw-material-inventory"
+          style="--glow-color: rgba(74, 20, 20, 0.32); --spot-color: rgba(183, 218, 187, 0.35);"
+          class="bento-card repo-card md:col-span-7 rounded-3xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[270px] focus:outline-none focus:ring-2 focus:ring-crimson/60"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-mint text-burgundy font-semibold border border-burgundy/10">
+                <span class="w-1.5 h-1.5 rounded-full bg-burgundy"></span>
+                REPO 01 · SYSTEM
+              </span>
+              <span class="text-xs font-mono text-burgundy/65 flex items-center gap-1">
+                Expand
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+
+            <h3 class="font-display text-2xl font-bold text-burgundy tracking-tight">
+              raw-material-inventory
+            </h3>
+            <p class="text-sm text-burgundy/75 mt-2 leading-relaxed max-w-xl">
+              Sistem inventaris bahan baku untuk mengelola stok, alur masuk/keluar material, dan pelacakan ketersediaan secara rapi dan terukur.
+            </p>
+          </div>
+
+          <!-- Mini Stock Flow Visual -->
+          <div class="mt-6 rounded-2xl bg-[#EEF5EC] border border-burgundy/10 p-4">
+            <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
+              <span>Material Flow Pipeline</span>
+              <span class="text-burgundy font-semibold">IN → STOCK → OUT</span>
+            </div>
+            <svg viewBox="0 0 360 44" class="w-full h-11 overflow-visible">
+              <path d="M10 22 L120 22 L240 22 L350 22" stroke="rgba(74,20,20,0.16)" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M10 22 L350 22" stroke="#4A1414" stroke-width="3" fill="none" stroke-linecap="round" class="flow-line"/>
+              <circle cx="20" cy="22" r="7" fill="#FFFFFF" stroke="#4A1414" stroke-width="2.5"/>
+              <circle cx="180" cy="22" r="9" fill="#F8FCAC" stroke="#4A1414" stroke-width="2.5"/>
+              <circle cx="340" cy="22" r="7" fill="#C94E4E" stroke="#4A1414" stroke-width="2"/>
+            </svg>
+            <div class="flex justify-between text-[10px] font-mono text-burgundy/65 mt-1">
+              <span>Penerimaan</span>
+              <span>Gudang Aktif</span>
+              <span>Pengeluaran</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- REPO 2: adminlte -->
+        <article
+          id="card-adminlte"
+          data-repo="adminlte"
+          data-category="dashboard"
+          tabindex="0"
+          role="button"
+          aria-label="Buka detail adminlte"
+          style="--glow-color: rgba(201, 78, 78, 0.5); --spot-color: rgba(201, 78, 78, 0.12);"
+          class="bento-card repo-card md:col-span-5 rounded-3xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[270px] focus:outline-none focus:ring-2 focus:ring-crimson/70"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-crimson text-cream font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-cream"></span>
+                REPO 02 · DASHBOARD
+              </span>
+              <span class="text-xs font-mono text-burgundy/65 flex items-center gap-1">
+                Expand
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+
+            <h3 class="font-display text-2xl font-bold text-burgundy tracking-tight">
+              adminlte
+            </h3>
+            <p class="text-sm text-burgundy/75 mt-2 leading-relaxed">
+              Implementasi dan kustomisasi dashboard admin berbasis AdminLTE untuk kebutuhan kontrol panel, tabel data, dan navigasi operasional.
+            </p>
+          </div>
+
+          <!-- Mini Dashboard Bars Visual -->
+          <div class="mt-6 rounded-2xl bg-[#FAF6EB] border border-burgundy/10 p-4">
+            <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
+              <span>Panel Telemetry</span>
+              <span class="text-crimson font-semibold">UI Modules</span>
+            </div>
+            <div class="flex items-end gap-2 h-12">
+              <div class="mini-bar flex-1 rounded-t-md bg-crimson/75 h-3/5" style="animation-delay: 0s;"></div>
+              <div class="mini-bar flex-1 rounded-t-md bg-mint h-4/5" style="animation-delay: 0.3s;"></div>
+              <div class="mini-bar flex-1 rounded-t-md bg-burgundy/65 h-1/2" style="animation-delay: 0.6s;"></div>
+              <div class="mini-bar flex-1 rounded-t-md bg-crimson h-full" style="animation-delay: 0.9s;"></div>
+              <div class="mini-bar flex-1 rounded-t-md bg-burgundy/80 h-3/4" style="animation-delay: 1.2s;"></div>
+              <div class="mini-bar flex-1 rounded-t-md bg-mint h-2/3" style="animation-delay: 1.5s;"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- REPO 3: installation-lab -->
+        <article
+          id="card-installation-lab"
+          data-repo="installation-lab"
+          data-category="lab"
+          tabindex="0"
+          role="button"
+          aria-label="Buka detail installation-lab"
+          style="--glow-color: rgba(201, 78, 78, 0.4); --spot-color: rgba(183, 218, 187, 0.28);"
+          class="bento-card repo-card md:col-span-12 rounded-3xl p-6 sm:p-7 cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 items-center focus:outline-none focus:ring-2 focus:ring-crimson/60"
+        >
+          <div class="lg:col-span-7">
+            <div class="flex items-center justify-between sm:justify-start gap-4 mb-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-cream text-burgundy font-semibold border border-burgundy/15">
+                <span class="w-1.5 h-1.5 rounded-full bg-crimson"></span>
+                REPO 03 · LAB
+              </span>
+              <span class="text-xs font-mono text-burgundy/65 flex items-center gap-1">
+                Expand
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+
+            <h3 class="font-display text-2xl font-bold text-burgundy tracking-tight">
+              installation-lab
+            </h3>
+            <p class="text-sm text-burgundy/75 mt-2 leading-relaxed max-w-2xl">
+              Eksperimen dan dokumentasi instalasi / lab teknis sistem — catatan konfigurasi, pengujian environment, dan langkah reproduksi setup yang terdokumentasi.
+            </p>
+          </div>
+
+          <!-- Mini Terminal / Lab Pulse -->
+          <div class="lg:col-span-5 rounded-2xl bg-[#FBFDF1] border border-burgundy/15 p-4 font-mono text-xs leading-relaxed shadow-inner">
+            <div class="flex items-center gap-1.5 mb-3 pb-2 border-b border-burgundy/10">
+              <span class="w-2.5 h-2.5 rounded-full bg-crimson"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-cream border border-burgundy/25"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-mint border border-burgundy/20"></span>
+              <span class="ml-2 text-[10px] text-burgundy/60">lab@handik:~/installation-lab</span>
+            </div>
+            <p class="text-burgundy/80"><span class="text-crimson font-bold">$</span> init environment --verify</p>
+            <p class="text-burgundy mt-1 font-medium">✓ setup notes & config ready</p>
+            <p class="text-burgundy/80 mt-1"><span class="text-crimson font-bold">$</span> status --watch<span class="cursor-blink inline-block w-2 h-3.5 bg-burgundy ml-1 align-middle"></span></p>
+          </div>
+        </article>
+      </div>
+
+      <!-- 4. Integrated FLIP Morphing Detail Panel (Expands in-place as part of the page) -->
+      <div
+        id="morph-detail-panel"
+        class="hidden rounded-3xl bg-white/95 border border-burgundy/20 p-6 sm:p-8 lg:p-10 shadow-2xl shadow-burgundy/15 backdrop-blur-xl relative overflow-hidden"
+        aria-live="polite"
+      >
+        <div id="detail-content" class="detail-inner-stagger space-y-6">
+          <!-- Populated dynamically via JS when a card morphs open -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. Minimal Footer -->
+  <footer class="relative z-10 border-t border-burgundy/12 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-center">
+      <a
+        href="https://github.com/HandikArdiansyah"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-xs font-mono text-burgundy/75 hover:text-crimson transition-colors flex items-center gap-2"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.38-3.87-1.38-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+        </svg>
+        <span>github.com/HandikArdiansyah</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 17L17 7M7 7h10v10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // Repository metadata grounded on HandikArdiansyah's 3 reference repos
+    const REPO_DATA = {
+      'raw-material-inventory': {
+        tag: 'REPO 01 · SYSTEM',
+        accent: 'mint',
+        title: 'raw-material-inventory',
+        url: 'https://github.com/HandikArdiansyah/raw-material-inventory',
+        summary:
+          'Sistem inventaris bahan baku yang berfokus pada pencatatan stok, alur masuk dan keluar material, serta pelacakan ketersediaan agar operasional gudang dan produksi tetap terkontrol.',
+        architecture: [
+          { label: 'Data Flow', value: 'Inbound → Stock Ledger → Outbound' },
+          { label: 'Primary Role', value: 'Pelacakan Material & Stok' },
+          { label: 'Category', value: 'Inventory Management System' },
+        ],
+        highlights: [
+          'Manajemen alur penerimaan (masuk) dan pengeluaran (keluar) bahan baku.',
+          'Pemantauan status stok untuk memudahkan audit dan pengadaan ulang.',
+          'Struktur modul yang jelas agar mudah dikembangkan ke pelaporan lanjutan.',
+        ],
+      },
+      adminlte: {
+        tag: 'REPO 02 · DASHBOARD',
+        accent: 'crimson',
+        title: 'adminlte',
+        url: 'https://github.com/HandikArdiansyah/adminlte',
+        summary:
+          'Implementasi dan kustomisasi dashboard admin berbasis AdminLTE sebagai fondasi antarmuka panel kontrol, manajemen data, serta tata letak navigasi aplikasi web.',
+        architecture: [
+          { label: 'UI Base', value: 'AdminLTE Framework' },
+          { label: 'Primary Role', value: 'Admin Control Panel & Views' },
+          { label: 'Category', value: 'Dashboard UI Customization' },
+        ],
+        highlights: [
+          'Tata letak sidebar, header, dan komponen widget responsif siap pakai.',
+          'Penyajian tabel, kartu metrik, dan navigasi operasional yang terstruktur.',
+          'Disesuaikan untuk kebutuhan integrasi cepat dengan backend atau modul bisnis.',
+        ],
+      },
+      'installation-lab': {
+        tag: 'REPO 03 · LAB',
+        accent: 'cream',
+        title: 'installation-lab',
+        url: 'https://github.com/HandikArdiansyah/installation-lab',
+        summary:
+          'Ruang eksperimen dan dokumentasi instalasi teknis sistem—mencatat langkah konfigurasi, pengujian environment, dan referensi setup yang mudah direproduksi kembali.',
+        architecture: [
+          { label: 'Focus', value: 'Setup & Technical Documentation' },
+          { label: 'Primary Role', value: 'Lab Eksperimen Sistem' },
+          { label: 'Category', value: 'Environment & Installation Notes' },
+        ],
+        highlights: [
+          'Dokumentasi alur instalasi dan konfigurasi teknis yang runtut.',
+          'Tempat menguji skenario setup sebelum diterapkan di lingkungan utama.',
+          'Referensi cepat untuk troubleshooting dan replikasi environment.',
+        ],
+      },
+    };
+
+    const accentMap = {
+      mint: {
+        badge: 'bg-mint text-burgundy border-burgundy/15 font-semibold',
+        border: 'rgba(74, 20, 20, 0.25)',
+        btn: 'bg-burgundy hover:bg-crimson text-cream',
+        dot: 'bg-burgundy',
+        dotBadge: 'bg-burgundy',
+      },
+      crimson: {
+        badge: 'bg-crimson text-cream border-crimson/30 font-semibold',
+        border: 'rgba(201, 78, 78, 0.5)',
+        btn: 'bg-crimson hover:bg-[#b84242] text-cream',
+        dot: 'bg-crimson',
+        dotBadge: 'bg-cream',
+      },
+      cream: {
+        badge: 'bg-cream text-burgundy border-burgundy/20 font-semibold',
+        border: 'rgba(74, 20, 20, 0.28)',
+        btn: 'bg-crimson hover:bg-burgundy text-cream',
+        dot: 'bg-crimson',
+        dotBadge: 'bg-crimson',
+      },
+    };
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // --- 0. Three.js Interactive 3D Interconnected Nodes & Wireframe ---
+    (function initHero3D() {
+      const wrap = document.getElementById('hero-3d-wrap');
+      const canvas = document.getElementById('hero-3d-canvas');
+      if (!wrap || !canvas || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+      camera.position.z = 5.4;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
+
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      // Subtle lighting
+      const ambient = new THREE.AmbientLight(0xffffff, 0.9);
+      scene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
+      dirLight.position.set(4, 5, 6);
+      scene.add(dirLight);
+
+      // Colors from user palette
+      const COLOR_BURGUNDY = 0x4a1414;
+      const COLOR_CRIMSON = 0xc94e4e;
+      const COLOR_MINT = 0xb7dabb;
+
+      // Central wireframe polyhedron (Icosahedron)
+      const coreGeo = new THREE.IcosahedronGeometry(1.45, 1);
+      const wireGeo = new THREE.WireframeGeometry(coreGeo);
+      const wireMat = new THREE.LineBasicMaterial({
+        color: COLOR_BURGUNDY,
+        transparent: true,
+        opacity: 0.24,
+      });
+      const wireMesh = new THREE.LineSegments(wireGeo, wireMat);
+      rootGroup.add(wireMesh);
+
+      // Soft translucent inner core
+      const innerGeo = new THREE.IcosahedronGeometry(0.92, 0);
+      const innerMat = new THREE.MeshStandardMaterial({
+        color: COLOR_MINT,
+        roughness: 0.55,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.52,
+        flatShading: true,
+      });
+      const innerCore = new THREE.Mesh(innerGeo, innerMat);
+      rootGroup.add(innerCore);
+
+      // Orbiting interconnected nodes
+      const nodeCount = 26;
+      const nodePositions = [];
+      const nodeGroup = new THREE.Group();
+      rootGroup.add(nodeGroup);
+
+      const sphereSmall = new THREE.SphereGeometry(0.065, 16, 16);
+      const sphereMed = new THREE.SphereGeometry(0.095, 16, 16);
+      const matBurgundy = new THREE.MeshBasicMaterial({ color: COLOR_BURGUNDY });
+      const matCrimson = new THREE.MeshBasicMaterial({ color: COLOR_CRIMSON });
+      const matMint = new THREE.MeshBasicMaterial({ color: COLOR_MINT });
+
+      for (let i = 0; i < nodeCount; i++) {
+        // Fibonacci sphere distribution for balanced look
+        const phi = Math.acos(1 - (2 * (i + 0.5)) / nodeCount);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        const radius = i % 3 === 0 ? 1.85 : 1.48 + (i % 2) * 0.22;
+
+        const x = radius * Math.sin(phi) * Math.cos(theta);
+        const y = radius * Math.sin(phi) * Math.sin(theta);
+        const z = radius * Math.cos(phi);
+
+        const pos = new THREE.Vector3(x, y, z);
+        nodePositions.push(pos);
+
+        const mat = i % 3 === 0 ? matCrimson : i % 3 === 1 ? matBurgundy : matMint;
+        const geo = i % 4 === 0 ? sphereMed : sphereSmall;
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(pos);
+        nodeGroup.add(mesh);
+      }
+
+      // Connect nearby nodes with thin lines
+      const lineCoords = [];
+      const maxDist = 1.52;
+      for (let i = 0; i < nodePositions.length; i++) {
+        for (let j = i + 1; j < nodePositions.length; j++) {
+          if (nodePositions[i].distanceTo(nodePositions[j]) <= maxDist) {
+            lineCoords.push(
+              nodePositions[i].x, nodePositions[i].y, nodePositions[i].z,
+              nodePositions[j].x, nodePositions[j].y, nodePositions[j].z
+            );
+          }
+        }
+      }
+      const edgeGeo = new THREE.BufferGeometry();
+      edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineCoords, 3));
+      const edgeMat = new THREE.LineBasicMaterial({
+        color: COLOR_CRIMSON,
+        transparent: true,
+        opacity: 0.36,
+      });
+      const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+      nodeGroup.add(edges);
+
+      // Subtle outer tilted orbit ring
+      const ringGeo = new THREE.TorusGeometry(2.12, 0.012, 8, 96);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: COLOR_BURGUNDY,
+        transparent: true,
+        opacity: 0.16,
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI * 0.38;
+      ring.rotation.y = Math.PI * 0.14;
+      rootGroup.add(ring);
+
+      // Pointer parallax state
+      let targetX = 0;
+      let targetY = 0;
+      let currentX = 0;
+      let currentY = 0;
+
+      function onPointerMove(e) {
+        const rect = wrap.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        targetX = Math.max(-1, Math.min(1, nx));
+        targetY = Math.max(-1, Math.min(1, ny));
+      }
+
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+      // Resize observer for crisp responsive canvas
+      function resize() {
+        const w = wrap.clientWidth;
+        const h = wrap.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(resize).observe(wrap);
+      } else {
+        window.addEventListener('resize', resize);
+      }
+
+      // Animation loop
+      const clock = new THREE.Clock();
+      function animate() {
+        const t = clock.getElapsedTime();
+        currentX += (targetX - currentX) * 0.05;
+        currentY += (targetY - currentY) * 0.05;
+
+        if (!prefersReducedMotion) {
+          rootGroup.rotation.y = t * 0.18 + currentX * 0.55;
+          rootGroup.rotation.x = Math.sin(t * 0.25) * 0.12 + currentY * 0.4;
+          innerCore.rotation.y = -t * 0.28;
+          innerCore.rotation.z = t * 0.16;
+          rootGroup.position.y = Math.sin(t * 0.8) * 0.08;
+        } else {
+          rootGroup.rotation.y = currentX * 0.35;
+          rootGroup.rotation.x = currentY * 0.25;
+        }
+
+        renderer.render(scene, camera);
+        if (!prefersReducedMotion) {
+          requestAnimationFrame(animate);
+        }
+      }
+
+      animate();
+      if (prefersReducedMotion) {
+        window.addEventListener('pointermove', () => renderer.render(scene, camera), { passive: true });
+      }
+    })();
+
+    // --- 1. Sliding Pill Helper ---
+    function moveSlider(indicator, activeBtn, container) {
+      if (!indicator || !activeBtn || !container) return;
+      const cRect = container.getBoundingClientRect();
+      const bRect = activeBtn.getBoundingClientRect();
+      const offsetX = bRect.left - cRect.left;
+      indicator.style.width = `${bRect.width}px`;
+      indicator.style.transform = `translateX(${offsetX}px)`;
+    }
+
+    // Navigation Pill Logic
+    const navContainer = document.getElementById('nav-container');
+    const navIndicator = document.getElementById('nav-indicator');
+    const navButtons = Array.from(document.querySelectorAll('.nav-item'));
+    const navSections = navButtons
+      .map((btn) => document.querySelector(btn.dataset.target))
+      .filter(Boolean);
+
+    let isManualNavScroll = false;
+    let manualNavTimeout = null;
+
+    function setActiveNav(btn) {
+      if (!btn) return;
+      navButtons.forEach((b) => {
+        b.classList.remove('text-cream');
+        b.classList.add('text-burgundy/75');
+      });
+      btn.classList.add('text-cream');
+      btn.classList.remove('text-burgundy/75');
+      moveSlider(navIndicator, btn, navContainer);
+    }
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        isManualNavScroll = true;
+        clearTimeout(manualNavTimeout);
+        setActiveNav(btn);
+        const target = document.querySelector(btn.dataset.target);
+        if (target) {
+          target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
+        manualNavTimeout = setTimeout(() => {
+          isManualNavScroll = false;
+        }, 750);
+      });
+    });
+
+    // Auto-sync nav pill capsule on manual scroll (Scroll Spy)
+    function updateNavOnScroll() {
+      if (isManualNavScroll) return;
+
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+
+      if (scrollY + viewportHeight >= docHeight - 60) {
+        const lastBtn = navButtons[navButtons.length - 1];
+        if (lastBtn && !lastBtn.classList.contains('text-cream')) {
+          setActiveNav(lastBtn);
+        }
+        return;
+      }
+
+      const triggerLine = scrollY + viewportHeight * 0.35;
+      let activeIndex = 0;
+
+      navSections.forEach((section, index) => {
+        if (section.offsetTop <= triggerLine) {
+          activeIndex = index;
+        }
+      });
+
+      const targetBtn = navButtons[activeIndex];
+      if (targetBtn && !targetBtn.classList.contains('text-cream')) {
+        setActiveNav(targetBtn);
+      }
+    }
+
+    window.addEventListener('scroll', updateNavOnScroll, { passive: true });
+
+    // Explore CTA scrolls to repositories
+    document.getElementById('cta-explore').addEventListener('click', () => {
+      const repoNav = navButtons.find((b) => b.dataset.target === '#repositories');
+      if (repoNav) {
+        isManualNavScroll = true;
+        clearTimeout(manualNavTimeout);
+        setActiveNav(repoNav);
+        manualNavTimeout = setTimeout(() => {
+          isManualNavScroll = false;
+        }, 750);
+      }
+      document.getElementById('repositories').scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    });
+
+    // Filter Pill Logic
+    const filterContainer = document.getElementById('filter-container');
+    const filterIndicator = document.getElementById('filter-indicator');
+    const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+    const repoCards = Array.from(document.querySelectorAll('.repo-card'));
+    let activeCardEl = null;
+
+    function setActiveFilter(btn) {
+      filterButtons.forEach((b) => {
+        b.classList.remove('text-cream');
+        b.classList.add('text-burgundy/70');
+      });
+      btn.classList.add('text-cream');
+      btn.classList.remove('text-burgundy/70');
+      moveSlider(filterIndicator, btn, filterContainer);
+
+      if (activeCardEl) closeDetailPanel(true);
+
+      const category = btn.dataset.filter;
+      repoCards.forEach((card) => {
+        const match = category === 'all' || card.dataset.category === category;
+        card.classList.toggle('hidden', !match);
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setActiveFilter(btn));
+    });
+
+    // Initialize sliders on load & resize
+    function initSliders() {
+      const currentNav = navButtons.find((b) => b.classList.contains('text-cream')) || navButtons[0];
+      moveSlider(navIndicator, currentNav, navContainer);
+      moveSlider(filterIndicator, filterButtons[0], filterContainer);
+      updateNavOnScroll();
+    }
+    window.addEventListener('load', initSliders);
+    window.addEventListener('resize', () => {
+      const currentNav = navButtons.find((b) => b.classList.contains('text-cream')) || navButtons[0];
+      const currentFilter = filterButtons.find((b) => b.classList.contains('text-cream')) || filterButtons[0];
+      moveSlider(navIndicator, currentNav, navContainer);
+      moveSlider(filterIndicator, currentFilter, filterContainer);
+    });
+
+    // --- 2. Mouse-Follow Spotlight Glow on Bento Cards ---
+    repoCards.forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // --- 3. Subtle Ripple Effect on Morph Buttons ---
+    document.querySelectorAll('.morph-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        if (prefersReducedMotion) return;
+        const rect = btn.getBoundingClientRect();
+        const dot = document.createElement('span');
+        dot.className = 'ripple-dot';
+        const size = Math.max(rect.width, rect.height);
+        dot.style.width = dot.style.height = `${size}px`;
+        dot.style.left = `${e.clientX - rect.left - size / 2}px`;
+        dot.style.top = `${e.clientY - rect.top - size / 2}px`;
+        btn.appendChild(dot);
+        dot.addEventListener('animationend', () => dot.remove());
+      });
+    });
+
+    // --- 4. FLIP Shared-Element Morphing (Card <-> Integrated Page Panel) ---
+    const bentoGrid = document.getElementById('bento-grid');
+    const detailPanel = document.getElementById('morph-detail-panel');
+    const detailContent = document.getElementById('detail-content');
+
+    function renderDetailMarkup(data) {
+      const accent = accentMap[data.accent];
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-burgundy/12 pb-5">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono border ${accent.badge}">
+              <span class="w-1.5 h-1.5 rounded-full ${accent.dotBadge}"></span>
+              ${data.tag}
+            </span>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-burgundy tracking-tight">
+              ${data.title}
+            </h3>
+          </div>
+
+          <button
+            id="btn-morph-back"
+            type="button"
+            class="morph-btn px-4 py-2 rounded-full bg-mint/45 hover:bg-crimson hover:text-cream border border-burgundy/15 text-burgundy text-xs font-mono"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Kembali</span>
+          </button>
+        </div>
+
+        <p class="text-burgundy/80 text-base sm:text-lg leading-relaxed max-w-3xl">
+          ${data.summary}
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          ${data.architecture
+            .map(
+              (item) => `
+            <div class="rounded-2xl bg-[#F4F9F2] border border-burgundy/10 p-4">
+              <div class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">${item.label}</div>
+              <div class="text-sm font-medium text-burgundy mt-1">${item.value}</div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+
+        <div class="rounded-2xl bg-[#FAFCE8] border border-burgundy/12 p-5 sm:p-6">
+          <div class="font-mono text-xs uppercase tracking-widest text-crimson font-semibold mb-3">
+            Highlight Arsitektur & Fitur
+          </div>
+          <ul class="space-y-2.5 text-sm text-burgundy/85">
+            ${data.highlights
+              .map(
+                (h) => `
+              <li class="flex items-start gap-2.5">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full ${accent.dot} shrink-0"></span>
+                <span>${h}</span>
+              </li>
+            `
+              )
+              .join('')}
+          </ul>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <a
+            href="${data.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="morph-btn px-6 py-3 rounded-full ${accent.btn} font-semibold text-sm shadow-lg shadow-burgundy/15"
+          >
+            <span>Buka Repository di GitHub</span>
+            <span class="morph-extra font-mono text-xs">↗</span>
+          </a>
+          <span class="font-mono text-xs text-burgundy/60 break-all">${data.url}</span>
+        </div>
+      `;
+    }
+
+    function openDetailPanel(card) {
+      const repoKey = card.dataset.repo;
+      const data = REPO_DATA[repoKey];
+      if (!data) return;
+
+      activeCardEl = card;
+      const accent = accentMap[data.accent];
+
+      const firstRect = card.getBoundingClientRect();
+
+      detailContent.classList.remove('show-content');
+      detailContent.innerHTML = renderDetailMarkup(data);
+      detailPanel.style.borderColor = accent.border;
+
+      document.getElementById('btn-morph-back').addEventListener('click', () => closeDetailPanel(false));
+
+      bentoGrid.classList.add('hidden');
+      detailPanel.classList.remove('hidden');
+
+      if (prefersReducedMotion) {
+        detailContent.classList.add('show-content');
+        return;
+      }
+
+      const lastRect = detailPanel.getBoundingClientRect();
+
+      const deltaX = firstRect.left - lastRect.left;
+      const deltaY = firstRect.top - lastRect.top;
+      const scaleX = firstRect.width / lastRect.width;
+      const scaleY = firstRect.height / lastRect.height;
+
+      detailPanel.style.transition = 'none';
+      detailPanel.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`;
+      detailPanel.style.opacity = '0.85';
+
+      requestAnimationFrame(() => {
+        detailPanel.getBoundingClientRect();
+        detailPanel.style.transition =
+          'transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, border-color 0.35s ease';
+        detailPanel.style.transform = 'translate(0px, 0px) scale(1, 1)';
+        detailPanel.style.opacity = '1';
+
+        setTimeout(() => {
+          detailContent.classList.add('show-content');
+        }, 120);
+      });
+    }
+
+    function closeDetailPanel(instant = false) {
+      if (!activeCardEl) return;
+      const targetCard = activeCardEl;
+
+      if (prefersReducedMotion || instant) {
+        detailContent.classList.remove('show-content');
+        detailPanel.classList.add('hidden');
+        bentoGrid.classList.remove('hidden');
+        detailPanel.style.transform = '';
+        activeCardEl = null;
+        return;
+      }
+
+      detailContent.classList.remove('show-content');
+
+      const firstRect = detailPanel.getBoundingClientRect();
+
+      bentoGrid.classList.remove('hidden');
+      const lastRect = targetCard.getBoundingClientRect();
+
+      const deltaX = firstRect.left - lastRect.left;
+      const deltaY = firstRect.top - lastRect.top;
+      const scaleX = firstRect.width / lastRect.width;
+      const scaleY = firstRect.height / lastRect.height;
+
+      detailPanel.classList.add('hidden');
+      detailPanel.style.transform = '';
+
+      targetCard.style.transition = 'none';
+      targetCard.style.zIndex = '40';
+      targetCard.style.transformOrigin = 'top left';
+      targetCard.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(${scaleX}, ${scaleY})`;
+
+      requestAnimationFrame(() => {
+        targetCard.getBoundingClientRect();
+        targetCard.style.transition = 'transform 0.48s cubic-bezier(0.22, 1, 0.36, 1)';
+        targetCard.style.transform = 'translate(0px, 0px) scale(1, 1)';
+
+        setTimeout(() => {
+          targetCard.style.zIndex = '';
+          targetCard.style.transformOrigin = '';
+          targetCard.style.transform = '';
+          targetCard.style.transition = '';
+          activeCardEl = null;
+        }, 500);
+      });
+    }
+
+    repoCards.forEach((card) => {
+      card.addEventListener('click', () => openDetailPanel(card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openDetailPanel(card);
+        }
+      });
+    });
+
+    // --- 5. Scroll Reveal (IntersectionObserver) ---
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      document.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => observer.observe(el));
+    } else {
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
+    }
+  </script>
+</body>
+</html>
