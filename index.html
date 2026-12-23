@@ -132,7 +132,7 @@
       inset: 0;
       background: radial-gradient(
         340px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        var(--spot-color, rgba(248, 252, 172, 0.42)),
+        var(--spot-color, rgba(183, 218, 187, 0.28)),
         transparent 65%
       );
       opacity: 0;
@@ -281,7 +281,6 @@
   <!-- Background Atmosphere -->
   <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
     <div class="editorial-grid absolute inset-0"></div>
-    <div class="ambient-orb absolute -top-28 left-1/4 w-[30rem] h-[30rem] rounded-full bg-cream/75 blur-[100px]"></div>
     <div class="ambient-orb absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-mint/55 blur-[110px]" style="animation-delay: -5s;"></div>
     <div class="ambient-orb absolute bottom-0 left-10 w-[24rem] h-[24rem] rounded-full bg-crimson/12 blur-[110px]" style="animation-delay: -9s;"></div>
   </div>
@@ -340,7 +339,7 @@
   <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-16">
 
     <!-- 2. Hero Section -->
-    <section id="overview" class="reveal is-visible mb-16 sm:mb-24">
+    <section id="overview" class="reveal is-visible mb-16 sm:mb-24 scroll-mt-28">
       <div class="flex flex-col items-start gap-6 max-w-3xl">
         <!-- Status Pill -->
         <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/85 border border-burgundy/15 shadow-sm text-xs font-mono text-burgundy">
@@ -413,7 +412,7 @@
         <div>
           <span class="font-mono text-xs uppercase tracking-widest text-crimson font-semibold">Featured Works</span>
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-burgundy mt-1">
-            Repository Bento Grid
+            Repository
           </h2>
         </div>
 
@@ -556,7 +555,7 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail installation-lab"
-          style="--glow-color: rgba(201, 78, 78, 0.4); --spot-color: rgba(248, 252, 172, 0.55);"
+          style="--glow-color: rgba(201, 78, 78, 0.4); --spot-color: rgba(183, 218, 187, 0.28);"
           class="bento-card repo-card md:col-span-12 rounded-3xl p-6 sm:p-7 cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 items-center focus:outline-none focus:ring-2 focus:ring-crimson/60"
         >
           <div class="lg:col-span-7">
@@ -728,8 +727,15 @@
     const navContainer = document.getElementById('nav-container');
     const navIndicator = document.getElementById('nav-indicator');
     const navButtons = Array.from(document.querySelectorAll('.nav-item'));
+    const navSections = navButtons
+      .map((btn) => document.querySelector(btn.dataset.target))
+      .filter(Boolean);
+
+    let isManualNavScroll = false;
+    let manualNavTimeout = null;
 
     function setActiveNav(btn) {
+      if (!btn) return;
       navButtons.forEach((b) => {
         b.classList.remove('text-cream');
         b.classList.add('text-burgundy/75');
@@ -741,18 +747,65 @@
 
     navButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
+        isManualNavScroll = true;
+        clearTimeout(manualNavTimeout);
         setActiveNav(btn);
         const target = document.querySelector(btn.dataset.target);
         if (target) {
           target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         }
+        manualNavTimeout = setTimeout(() => {
+          isManualNavScroll = false;
+        }, 750);
       });
     });
+
+    // Auto-sync nav pill capsule on manual scroll (Scroll Spy)
+    function updateNavOnScroll() {
+      if (isManualNavScroll) return;
+
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+
+      // If near the very bottom of the page, highlight the last section
+      if (scrollY + viewportHeight >= docHeight - 60) {
+        const lastBtn = navButtons[navButtons.length - 1];
+        if (lastBtn && !lastBtn.classList.contains('text-cream')) {
+          setActiveNav(lastBtn);
+        }
+        return;
+      }
+
+      // Trigger line ~35% from top of viewport
+      const triggerLine = scrollY + viewportHeight * 0.35;
+      let activeIndex = 0;
+
+      navSections.forEach((section, index) => {
+        if (section.offsetTop <= triggerLine) {
+          activeIndex = index;
+        }
+      });
+
+      const targetBtn = navButtons[activeIndex];
+      if (targetBtn && !targetBtn.classList.contains('text-cream')) {
+        setActiveNav(targetBtn);
+      }
+    }
+
+    window.addEventListener('scroll', updateNavOnScroll, { passive: true });
 
     // Explore CTA scrolls to repositories
     document.getElementById('cta-explore').addEventListener('click', () => {
       const repoNav = navButtons.find((b) => b.dataset.target === '#repositories');
-      if (repoNav) setActiveNav(repoNav);
+      if (repoNav) {
+        isManualNavScroll = true;
+        clearTimeout(manualNavTimeout);
+        setActiveNav(repoNav);
+        manualNavTimeout = setTimeout(() => {
+          isManualNavScroll = false;
+        }, 750);
+      }
       document.getElementById('repositories').scrollIntoView({
         behavior: prefersReducedMotion ? 'auto' : 'smooth',
       });
@@ -789,8 +842,10 @@
 
     // Initialize sliders on load & resize
     function initSliders() {
-      moveSlider(navIndicator, navButtons[0], navContainer);
+      const currentNav = navButtons.find((b) => b.classList.contains('text-cream')) || navButtons[0];
+      moveSlider(navIndicator, currentNav, navContainer);
       moveSlider(filterIndicator, filterButtons[0], filterContainer);
+      updateNavOnScroll();
     }
     window.addEventListener('load', initSliders);
     window.addEventListener('resize', () => {
@@ -852,7 +907,7 @@
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span>Kembali ke Grid</span>
+            <span>Kembali</span>
           </button>
         </div>
 
