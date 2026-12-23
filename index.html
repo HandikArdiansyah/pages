@@ -35,7 +35,7 @@
     };
   </script>
 
-  <!-- Three.js (lightweight WebGL CDN) -->
+  <!-- Three.js (WebGL CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <style>
@@ -62,31 +62,32 @@
       min-height: 100vh;
     }
 
-    /* Subtle Editorial Grid Background */
-    .editorial-grid {
-      background-image:
-        linear-gradient(to right, rgba(74, 20, 20, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(74, 20, 20, 0.055) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 55%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 55%, transparent 100%);
+    /* Fullscreen Massive 3D Background Stage */
+    #bg-3d-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
     }
 
-    /* Ambient Glow Blobs */
-    @keyframes floatSlow {
-      0%, 100% { transform: translate(0px, 0px) scale(1); }
-      50% { transform: translate(24px, -18px) scale(1.06); }
-    }
-    .ambient-orb {
-      animation: floatSlow 14s ease-in-out infinite;
+    /* Subtle Editorial Grid Overlay */
+    .editorial-grid {
+      background-image:
+        linear-gradient(to right, rgba(74, 20, 20, 0.048) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(74, 20, 20, 0.048) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 58%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 58%, transparent 100%);
     }
 
     /* Floating Navigation Pill & Active Slider */
     .nav-pill-track {
-      background: rgba(255, 255, 250, 0.85);
+      background: rgba(255, 255, 250, 0.84);
       border: 1px solid rgba(74, 20, 20, 0.16);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
 
     #nav-indicator,
@@ -96,17 +97,20 @@
                   opacity 0.25s ease;
     }
 
-    /* Bento Card with Light-Mode Mouse-Follow Spotlight */
+    /* Bento Card with Light-Mode Mouse-Follow Spotlight + 3D Perspective Tilt */
     .bento-card {
       position: relative;
-      background: linear-gradient(180deg, rgba(255, 255, 252, 0.96) 0%, rgba(244, 249, 242, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 252, 0.92) 0%, rgba(244, 249, 242, 0.86) 100%);
       border: 1px solid var(--border-subtle);
       overflow: hidden;
-      box-shadow: 0 10px 30px -18px rgba(74, 20, 20, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px -18px rgba(74, 20, 20, 0.24);
+      transform-style: preserve-3d;
       transition:
         border-color 0.35s ease,
         box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
@@ -117,9 +121,9 @@
       border-radius: inherit;
       padding: 1.5px;
       background: radial-gradient(
-        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        var(--glow-color, rgba(201, 78, 78, 0.55)),
-        transparent 60%
+        460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--glow-color, rgba(201, 78, 78, 0.6)),
+        transparent 62%
       );
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
@@ -134,9 +138,9 @@
       position: absolute;
       inset: 0;
       background: radial-gradient(
-        340px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        var(--spot-color, rgba(183, 218, 187, 0.28)),
-        transparent 65%
+        380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--spot-color, rgba(183, 218, 187, 0.34)),
+        transparent 68%
       );
       opacity: 0;
       transition: opacity 0.35s ease;
@@ -149,27 +153,33 @@
     }
 
     .bento-card:hover {
-      border-color: rgba(74, 20, 20, 0.28);
-      box-shadow: 0 22px 46px -22px rgba(74, 20, 20, 0.28);
+      border-color: rgba(74, 20, 20, 0.32);
+      box-shadow: 0 28px 58px -22px rgba(74, 20, 20, 0.34);
     }
 
-    /* Three.js Hero Canvas Container */
+    /* Hero Massive 3D Core Stage */
     #hero-3d-wrap {
       position: relative;
       width: 100%;
-      height: 300px;
-      border-radius: 1.75rem;
-      background: radial-gradient(circle at 50% 45%, rgba(183, 218, 187, 0.26) 0%, rgba(255, 255, 252, 0.55) 68%, rgba(255, 255, 252, 0.15) 100%);
-      border: 1px solid rgba(74, 20, 20, 0.12);
+      height: 360px;
+      border-radius: 2rem;
+      background:
+        radial-gradient(circle at 50% 44%, rgba(183, 218, 187, 0.34) 0%, rgba(255, 255, 252, 0.62) 56%, rgba(255, 255, 252, 0.14) 100%);
+      border: 1px solid rgba(74, 20, 20, 0.16);
+      box-shadow:
+        0 26px 70px -28px rgba(74, 20, 20, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
       overflow: hidden;
       cursor: grab;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
     #hero-3d-wrap:active {
       cursor: grabbing;
     }
     @media (min-width: 1024px) {
       #hero-3d-wrap {
-        height: 360px;
+        height: 460px;
       }
     }
     #hero-3d-canvas {
@@ -229,9 +239,9 @@
     /* Scroll Reveal */
     .reveal {
       opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(24px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .reveal.is-visible {
       opacity: 1;
@@ -306,11 +316,10 @@
 </head>
 <body class="antialiased selection:bg-mint/70 selection:text-burgundy">
 
-  <!-- Background Atmosphere -->
+  <!-- Fullscreen 3D Architectural Field + Editorial Grid -->
   <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <canvas id="bg-3d-stage" aria-hidden="true"></canvas>
     <div class="editorial-grid absolute inset-0"></div>
-    <div class="ambient-orb absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-mint/55 blur-[110px]" style="animation-delay: -5s;"></div>
-    <div class="ambient-orb absolute bottom-0 left-10 w-[24rem] h-[24rem] rounded-full bg-crimson/12 blur-[110px]" style="animation-delay: -9s;"></div>
   </div>
 
   <!-- 1. Floating Header / Navigation Pill -->
@@ -366,11 +375,11 @@
   <!-- Main Content -->
   <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-16">
 
-    <!-- 2. Hero Section (Split: Left Intro + Right Three.js 3D Nodes) -->
+    <!-- 2. Hero Section (Split: Left Intro + Right Massive Three.js 3D Core) -->
     <section id="overview" class="reveal is-visible mb-16 sm:mb-24 scroll-mt-28">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <!-- Left Column -->
-        <div class="lg:col-span-7 flex flex-col items-start gap-6">
+        <div class="lg:col-span-6 flex flex-col items-start gap-6">
           <!-- Status Pill -->
           <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/85 border border-burgundy/15 shadow-sm text-xs font-mono text-burgundy">
             <span class="relative flex h-2 w-2">
@@ -380,7 +389,7 @@
             <span>github.com/HandikArdiansyah</span>
           </div>
 
-          <h1 class="font-display text-4xl sm:text-6xl lg:text-[3.9rem] font-bold tracking-tight text-burgundy leading-[1.06]">
+          <h1 class="font-display text-4xl sm:text-6xl lg:text-[4rem] font-bold tracking-tight text-burgundy leading-[1.04]">
             Handik Ardiansyah
             <span class="block mt-2 text-crimson">
               Systems & Web Builder.
@@ -419,16 +428,28 @@
           </div>
         </div>
 
-        <!-- Right Column: Interactive Three.js 3D Nodes & Wireframe -->
-        <div class="lg:col-span-5">
-          <div id="hero-3d-wrap" aria-label="Visualisasi 3D interaktif node jaringan sistem">
+        <!-- Right Column: Massive Interactive Three.js 3D Architecture Core -->
+        <div class="lg:col-span-6">
+          <div id="hero-3d-wrap" aria-label="Visualisasi 3D arsitektur masif dengan cincin gyro, partikel, dan node terhubung">
             <canvas id="hero-3d-canvas"></canvas>
-            <div class="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] font-mono text-burgundy/60">
-              <span class="inline-flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-crimson"></span>
-                INTERACTIVE 3D
+
+            <!-- Mode Switcher Pill Overlay -->
+            <div class="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap items-center justify-between gap-2 z-10">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/85 border border-burgundy/15 text-[10px] font-mono text-burgundy shadow-sm backdrop-blur-md">
+                <span class="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse"></span>
+                3D CORE · WEBGL
               </span>
-              <span>gerakkan mouse</span>
+
+              <div id="core-mode-switch" class="inline-flex items-center p-0.5 rounded-full bg-white/85 border border-burgundy/15 shadow-sm backdrop-blur-md text-[10px] font-mono">
+                <button data-mode="matrix" class="core-mode-btn px-2.5 py-1 rounded-full bg-crimson text-cream font-semibold transition-colors">Matrix</button>
+                <button data-mode="explode" class="core-mode-btn px-2.5 py-1 rounded-full text-burgundy/75 hover:text-burgundy transition-colors">Explode</button>
+                <button data-mode="pulse" class="core-mode-btn px-2.5 py-1 rounded-full text-burgundy/75 hover:text-burgundy transition-colors">Pulse</button>
+              </div>
+            </div>
+
+            <div class="pointer-events-none absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[10px] font-mono text-burgundy/65">
+              <span>drag untuk memutar · scroll untuk depth</span>
+              <span id="core-focus-label" class="text-crimson font-semibold">NODE: SYSTEM MESH</span>
             </div>
           </div>
         </div>
@@ -436,15 +457,15 @@
 
       <!-- Compact Summary Strip -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mt-10">
-        <div class="rounded-2xl bg-white/80 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
+        <div class="rounded-2xl bg-white/82 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
           <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Repositories</span>
           <span class="font-display text-2xl font-bold text-burgundy">03 <span class="text-xs font-mono font-normal text-crimson">featured</span></span>
         </div>
-        <div class="rounded-2xl bg-mint/35 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
+        <div class="rounded-2xl bg-mint/40 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
           <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Core Focus</span>
           <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Inventory & Admin UI</span>
         </div>
-        <div class="col-span-2 sm:col-span-1 rounded-2xl bg-cream/65 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
+        <div class="col-span-2 sm:col-span-1 rounded-2xl bg-cream/70 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
           <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Lab Status</span>
           <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Active Documentation</span>
         </div>
@@ -464,7 +485,7 @@
         <!-- Sliding Filter Pill -->
         <div
           id="filter-container"
-          class="relative inline-flex items-center p-1 rounded-full bg-white/85 border border-burgundy/15 shadow-sm self-start sm:self-auto"
+          class="relative inline-flex items-center p-1 rounded-full bg-white/85 border border-burgundy/15 shadow-sm self-start sm:self-auto backdrop-blur-md"
           role="tablist"
           aria-label="Filter Repositories"
         >
@@ -496,7 +517,7 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail raw-material-inventory"
-          style="--glow-color: rgba(74, 20, 20, 0.32); --spot-color: rgba(183, 218, 187, 0.35);"
+          style="--glow-color: rgba(74, 20, 20, 0.36); --spot-color: rgba(183, 218, 187, 0.36);"
           class="bento-card repo-card md:col-span-7 rounded-3xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[270px] focus:outline-none focus:ring-2 focus:ring-crimson/60"
         >
           <div>
@@ -522,7 +543,7 @@
           </div>
 
           <!-- Mini Stock Flow Visual -->
-          <div class="mt-6 rounded-2xl bg-[#EEF5EC] border border-burgundy/10 p-4">
+          <div class="mt-6 rounded-2xl bg-[#EEF5EC]/90 border border-burgundy/10 p-4">
             <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
               <span>Material Flow Pipeline</span>
               <span class="text-burgundy font-semibold">IN → STOCK → OUT</span>
@@ -550,7 +571,7 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail adminlte"
-          style="--glow-color: rgba(201, 78, 78, 0.5); --spot-color: rgba(201, 78, 78, 0.12);"
+          style="--glow-color: rgba(201, 78, 78, 0.55); --spot-color: rgba(201, 78, 78, 0.14);"
           class="bento-card repo-card md:col-span-5 rounded-3xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[270px] focus:outline-none focus:ring-2 focus:ring-crimson/70"
         >
           <div>
@@ -576,7 +597,7 @@
           </div>
 
           <!-- Mini Dashboard Bars Visual -->
-          <div class="mt-6 rounded-2xl bg-[#FAF6EB] border border-burgundy/10 p-4">
+          <div class="mt-6 rounded-2xl bg-[#FAF6EB]/90 border border-burgundy/10 p-4">
             <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
               <span>Panel Telemetry</span>
               <span class="text-crimson font-semibold">UI Modules</span>
@@ -600,7 +621,7 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail installation-lab"
-          style="--glow-color: rgba(201, 78, 78, 0.4); --spot-color: rgba(183, 218, 187, 0.28);"
+          style="--glow-color: rgba(201, 78, 78, 0.44); --spot-color: rgba(183, 218, 187, 0.3);"
           class="bento-card repo-card md:col-span-12 rounded-3xl p-6 sm:p-7 cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 items-center focus:outline-none focus:ring-2 focus:ring-crimson/60"
         >
           <div class="lg:col-span-7">
@@ -626,7 +647,7 @@
           </div>
 
           <!-- Mini Terminal / Lab Pulse -->
-          <div class="lg:col-span-5 rounded-2xl bg-[#FBFDF1] border border-burgundy/15 p-4 font-mono text-xs leading-relaxed shadow-inner">
+          <div class="lg:col-span-5 rounded-2xl bg-[#FBFDF1]/95 border border-burgundy/15 p-4 font-mono text-xs leading-relaxed shadow-inner">
             <div class="flex items-center gap-1.5 mb-3 pb-2 border-b border-burgundy/10">
               <span class="w-2.5 h-2.5 rounded-full bg-crimson"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-cream border border-burgundy/25"></span>
@@ -654,7 +675,7 @@
   </main>
 
   <!-- 5. Minimal Footer -->
-  <footer class="relative z-10 border-t border-burgundy/12 mt-8">
+  <footer class="relative z-10 border-t border-burgundy/12 mt-8 backdrop-blur-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-center">
       <a
         href="https://github.com/HandikArdiansyah"
@@ -758,143 +779,223 @@
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // --- 0. Three.js Interactive 3D Interconnected Nodes & Wireframe ---
+    // Shared 3D bridge so cards, scroll, and modes can drive the massive Three.js core
+    const sceneBridge = {
+      mode: 'matrix',
+      focusRepo: null,
+      scrollProgress: 0,
+      pulseEnergy: 0,
+      setFocus(repoKey) {
+        this.focusRepo = repoKey;
+        this.pulseEnergy = 1.0;
+        const label = document.getElementById('core-focus-label');
+        if (!label) return;
+        if (repoKey === 'raw-material-inventory') label.textContent = 'NODE: INVENTORY RING';
+        else if (repoKey === 'adminlte') label.textContent = 'NODE: TELEMETRY CORE';
+        else if (repoKey === 'installation-lab') label.textContent = 'NODE: LAB MATRIX';
+        else label.textContent = 'NODE: SYSTEM MESH';
+      },
+    };
+
+    // --- 0A. Massive Interactive Hero 3D Core (Gyroscope Rings + Explodable Layers + Nodes + Particles) ---
     (function initHero3D() {
       const wrap = document.getElementById('hero-3d-wrap');
       const canvas = document.getElementById('hero-3d-canvas');
       if (!wrap || !canvas || typeof THREE === 'undefined') return;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
-      camera.position.z = 5.4;
+      const camera = new THREE.PerspectiveCamera(44, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+      camera.position.z = 6.2;
 
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
 
-      const rootGroup = new THREE.Group();
-      scene.add(rootGroup);
-
-      // Subtle lighting
-      const ambient = new THREE.AmbientLight(0xffffff, 0.9);
-      scene.add(ambient);
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
-      dirLight.position.set(4, 5, 6);
-      scene.add(dirLight);
-
-      // Colors from user palette
       const COLOR_BURGUNDY = 0x4a1414;
       const COLOR_CRIMSON = 0xc94e4e;
       const COLOR_MINT = 0xb7dabb;
 
-      // Central wireframe polyhedron (Icosahedron)
-      const coreGeo = new THREE.IcosahedronGeometry(1.45, 1);
-      const wireGeo = new THREE.WireframeGeometry(coreGeo);
-      const wireMat = new THREE.LineBasicMaterial({
-        color: COLOR_BURGUNDY,
-        transparent: true,
-        opacity: 0.24,
-      });
-      const wireMesh = new THREE.LineSegments(wireGeo, wireMat);
-      rootGroup.add(wireMesh);
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      keyLight.position.set(5, 6, 7);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(COLOR_CRIMSON, 0.45);
+      rimLight.position.set(-5, -3, 4);
+      scene.add(rimLight);
 
-      // Soft translucent inner core
-      const innerGeo = new THREE.IcosahedronGeometry(0.92, 0);
-      const innerMat = new THREE.MeshStandardMaterial({
-        color: COLOR_MINT,
-        roughness: 0.55,
-        metalness: 0.05,
-        transparent: true,
-        opacity: 0.52,
-        flatShading: true,
-      });
-      const innerCore = new THREE.Mesh(innerGeo, innerMat);
-      rootGroup.add(innerCore);
+      const coreGroup = new THREE.Group();
+      scene.add(coreGroup);
 
-      // Orbiting interconnected nodes
-      const nodeCount = 26;
-      const nodePositions = [];
+      // 1. Multi-layer architectural icosahedron cage
+      const outerGeo = new THREE.IcosahedronGeometry(1.75, 1);
+      const outerWire = new THREE.LineSegments(
+        new THREE.WireframeGeometry(outerGeo),
+        new THREE.LineBasicMaterial({ color: COLOR_BURGUNDY, transparent: true, opacity: 0.34 })
+      );
+      coreGroup.add(outerWire);
+
+      // 2. Explodable 3-tier system slabs (Inventory -> Dashboard -> Lab)
+      const layerGroup = new THREE.Group();
+      coreGroup.add(layerGroup);
+
+      const layerSpecs = [
+        { y: 0.62, color: COLOR_MINT, radius: 1.02, name: 'raw-material-inventory' },
+        { y: 0.0, color: COLOR_CRIMSON, radius: 1.14, name: 'adminlte' },
+        { y: -0.62, color: COLOR_BURGUNDY, radius: 0.94, name: 'installation-lab' },
+      ];
+      const layers = layerSpecs.map((spec) => {
+        const geo = new THREE.CylinderGeometry(spec.radius, spec.radius, 0.14, 6);
+        const mat = new THREE.MeshStandardMaterial({
+          color: spec.color,
+          roughness: 0.35,
+          metalness: 0.12,
+          transparent: true,
+          opacity: 0.56,
+          flatShading: true,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.y = spec.y;
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(geo),
+          new THREE.LineBasicMaterial({ color: COLOR_BURGUNDY, transparent: true, opacity: 0.5 })
+        );
+        mesh.add(edges);
+        layerGroup.add(mesh);
+        return { mesh, baseY: spec.y, spec };
+      });
+
+      // 3. Gimbal Gyroscope Rings
+      const gyro1 = new THREE.Mesh(
+        new THREE.TorusGeometry(2.28, 0.024, 14, 128),
+        new THREE.MeshStandardMaterial({ color: COLOR_CRIMSON, roughness: 0.3, metalness: 0.25 })
+      );
+      gyro1.rotation.set(Math.PI * 0.34, Math.PI * 0.12, 0);
+      coreGroup.add(gyro1);
+
+      const gyro2 = new THREE.Mesh(
+        new THREE.TorusGeometry(2.62, 0.016, 12, 128),
+        new THREE.MeshBasicMaterial({ color: COLOR_BURGUNDY, transparent: true, opacity: 0.32 })
+      );
+      gyro2.rotation.set(-Math.PI * 0.28, Math.PI * 0.42, 0);
+      coreGroup.add(gyro2);
+
+      const gyro3 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.38, 0.014, 10, 96),
+        new THREE.MeshBasicMaterial({ color: COLOR_MINT, transparent: true, opacity: 0.72 })
+      );
+      gyro3.rotation.set(Math.PI * 0.5, 0, 0);
+      coreGroup.add(gyro3);
+
+      // 4. Interconnected Constellation Nodes + Dynamic Edges
+      const nodeCount = 44;
       const nodeGroup = new THREE.Group();
-      rootGroup.add(nodeGroup);
+      coreGroup.add(nodeGroup);
 
-      const sphereSmall = new THREE.SphereGeometry(0.065, 16, 16);
-      const sphereMed = new THREE.SphereGeometry(0.095, 16, 16);
-      const matBurgundy = new THREE.MeshBasicMaterial({ color: COLOR_BURGUNDY });
-      const matCrimson = new THREE.MeshBasicMaterial({ color: COLOR_CRIMSON });
-      const matMint = new THREE.MeshBasicMaterial({ color: COLOR_MINT });
+      const nodeData = [];
+      const sphereGeo = new THREE.SphereGeometry(0.068, 14, 14);
+      const mats = [
+        new THREE.MeshBasicMaterial({ color: COLOR_BURGUNDY }),
+        new THREE.MeshBasicMaterial({ color: COLOR_CRIMSON }),
+        new THREE.MeshBasicMaterial({ color: COLOR_MINT }),
+      ];
 
       for (let i = 0; i < nodeCount; i++) {
-        // Fibonacci sphere distribution for balanced look
         const phi = Math.acos(1 - (2 * (i + 0.5)) / nodeCount);
         const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-        const radius = i % 3 === 0 ? 1.85 : 1.48 + (i % 2) * 0.22;
-
-        const x = radius * Math.sin(phi) * Math.cos(theta);
-        const y = radius * Math.sin(phi) * Math.sin(theta);
-        const z = radius * Math.cos(phi);
-
-        const pos = new THREE.Vector3(x, y, z);
-        nodePositions.push(pos);
-
-        const mat = i % 3 === 0 ? matCrimson : i % 3 === 1 ? matBurgundy : matMint;
-        const geo = i % 4 === 0 ? sphereMed : sphereSmall;
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.copy(pos);
+        const r = 1.98 + (i % 3) * 0.22;
+        const basePos = new THREE.Vector3(
+          r * Math.sin(phi) * Math.cos(theta),
+          r * Math.sin(phi) * Math.sin(theta),
+          r * Math.cos(phi)
+        );
+        const mesh = new THREE.Mesh(sphereGeo, mats[i % 3]);
+        mesh.position.copy(basePos);
         nodeGroup.add(mesh);
+        nodeData.push({ mesh, basePos, phase: i * 0.65 });
       }
 
-      // Connect nearby nodes with thin lines
-      const lineCoords = [];
-      const maxDist = 1.52;
-      for (let i = 0; i < nodePositions.length; i++) {
-        for (let j = i + 1; j < nodePositions.length; j++) {
-          if (nodePositions[i].distanceTo(nodePositions[j]) <= maxDist) {
-            lineCoords.push(
-              nodePositions[i].x, nodePositions[i].y, nodePositions[i].z,
-              nodePositions[j].x, nodePositions[j].y, nodePositions[j].z
+      const linePts = [];
+      for (let i = 0; i < nodeData.length; i++) {
+        for (let j = i + 1; j < nodeData.length; j++) {
+          if (nodeData[i].basePos.distanceTo(nodeData[j].basePos) <= 1.48) {
+            linePts.push(
+              nodeData[i].basePos.x, nodeData[i].basePos.y, nodeData[i].basePos.z,
+              nodeData[j].basePos.x, nodeData[j].basePos.y, nodeData[j].basePos.z
             );
           }
         }
       }
-      const edgeGeo = new THREE.BufferGeometry();
-      edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineCoords, 3));
-      const edgeMat = new THREE.LineBasicMaterial({
-        color: COLOR_CRIMSON,
-        transparent: true,
-        opacity: 0.36,
-      });
-      const edges = new THREE.LineSegments(edgeGeo, edgeMat);
+      const edges = new THREE.LineSegments(
+        new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(linePts, 3)),
+        new THREE.LineBasicMaterial({ color: COLOR_CRIMSON, transparent: true, opacity: 0.34 })
+      );
       nodeGroup.add(edges);
 
-      // Subtle outer tilted orbit ring
-      const ringGeo = new THREE.TorusGeometry(2.12, 0.012, 8, 96);
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: COLOR_BURGUNDY,
-        transparent: true,
-        opacity: 0.16,
-      });
-      const ring = new THREE.Mesh(ringGeo, ringMat);
-      ring.rotation.x = Math.PI * 0.38;
-      ring.rotation.y = Math.PI * 0.14;
-      rootGroup.add(ring);
-
-      // Pointer parallax state
-      let targetX = 0;
-      let targetY = 0;
-      let currentX = 0;
-      let currentY = 0;
-
-      function onPointerMove(e) {
-        const rect = wrap.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-        targetX = Math.max(-1, Math.min(1, nx));
-        targetY = Math.max(-1, Math.min(1, ny));
+      // 5. Orbiting Micro-Particle Cloud
+      const pCount = 260;
+      const pPositions = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const radius = 2.6 + Math.random() * 1.85;
+        const u = Math.random();
+        const v = Math.random();
+        const theta = u * 2.0 * Math.PI;
+        const phi = Math.acos(2.0 * v - 1.0);
+        pPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+        pPositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+        pPositions[i * 3 + 2] = radius * Math.cos(phi);
       }
+      const particlePoints = new THREE.Points(
+        new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pPositions, 3)),
+        new THREE.PointsMaterial({ color: COLOR_BURGUNDY, size: 0.036, transparent: true, opacity: 0.38 })
+      );
+      scene.add(particlePoints);
 
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      // Drag & pointer parallax
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let dragRotX = 0;
+      let dragRotY = 0;
+      let ptrX = 0;
+      let ptrY = 0;
+      let smoothX = 0;
+      let smoothY = 0;
 
-      // Resize observer for crisp responsive canvas
+      wrap.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        const rect = wrap.getBoundingClientRect();
+        ptrX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+        ptrY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+        if (isDragging) {
+          dragRotY += (e.clientX - prevX) * 0.008;
+          dragRotX += (e.clientY - prevY) * 0.008;
+          prevX = e.clientX;
+          prevY = e.clientY;
+        }
+      }, { passive: true });
+
+      // Mode buttons
+      const modeBtns = Array.from(document.querySelectorAll('.core-mode-btn'));
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sceneBridge.mode = btn.dataset.mode;
+          sceneBridge.pulseEnergy = 1.0;
+          modeBtns.forEach((b) => {
+            b.classList.remove('bg-crimson', 'text-cream', 'font-semibold');
+            b.classList.add('text-burgundy/75');
+          });
+          btn.classList.add('bg-crimson', 'text-cream', 'font-semibold');
+          btn.classList.remove('text-burgundy/75');
+        });
+      });
+
       function resize() {
         const w = wrap.clientWidth;
         const h = wrap.clientHeight;
@@ -909,34 +1010,103 @@
         window.addEventListener('resize', resize);
       }
 
-      // Animation loop
       const clock = new THREE.Clock();
       function animate() {
         const t = clock.getElapsedTime();
-        currentX += (targetX - currentX) * 0.05;
-        currentY += (targetY - currentY) * 0.05;
+        smoothX += (ptrX - smoothX) * 0.05;
+        smoothY += (ptrY - smoothY) * 0.05;
+        sceneBridge.pulseEnergy = Math.max(0, sceneBridge.pulseEnergy - 0.018);
+
+        const explodeFactor = sceneBridge.mode === 'explode' ? 1.85 : sceneBridge.mode === 'pulse' ? 1.25 : 1.0;
+        const pulseScale = 1 + Math.sin(t * (sceneBridge.mode === 'pulse' ? 4.2 : 1.6)) * 0.045 + sceneBridge.pulseEnergy * 0.08;
 
         if (!prefersReducedMotion) {
-          rootGroup.rotation.y = t * 0.18 + currentX * 0.55;
-          rootGroup.rotation.x = Math.sin(t * 0.25) * 0.12 + currentY * 0.4;
-          innerCore.rotation.y = -t * 0.28;
-          innerCore.rotation.z = t * 0.16;
-          rootGroup.position.y = Math.sin(t * 0.8) * 0.08;
-        } else {
-          rootGroup.rotation.y = currentX * 0.35;
-          rootGroup.rotation.x = currentY * 0.25;
+          coreGroup.rotation.y = t * 0.17 + dragRotY + smoothX * 0.55;
+          coreGroup.rotation.x = Math.sin(t * 0.25) * 0.12 + dragRotX + smoothY * 0.35;
+          coreGroup.scale.setScalar(pulseScale);
+
+          gyro1.rotation.z = t * 0.36;
+          gyro2.rotation.x = -t * 0.26;
+          gyro3.rotation.y = t * 0.52;
+
+          outerWire.rotation.y = -t * 0.14;
+          particlePoints.rotation.y = t * 0.045 + sceneBridge.scrollProgress * 1.4;
+          particlePoints.rotation.x = sceneBridge.scrollProgress * 0.5;
+
+          layers.forEach((item, idx) => {
+            const targetY = item.baseY * explodeFactor;
+            item.mesh.position.y += (targetY - item.mesh.position.y) * 0.08;
+            item.mesh.rotation.y = t * (0.25 + idx * 0.12);
+            const isFocused = sceneBridge.focusRepo === item.spec.name;
+            item.mesh.scale.lerp(new THREE.Vector3(isFocused ? 1.18 : 1, 1, isFocused ? 1.18 : 1), 0.1);
+          });
+
+          nodeData.forEach((nd) => {
+            const spread = sceneBridge.mode === 'explode' ? 1.18 : 1.0;
+            const wave = 1 + Math.sin(t * 2.1 + nd.phase) * 0.035;
+            nd.mesh.position.copy(nd.basePos).multiplyScalar(spread * wave);
+          });
         }
 
         renderer.render(scene, camera);
-        if (!prefersReducedMotion) {
-          requestAnimationFrame(animate);
-        }
+        if (!prefersReducedMotion) requestAnimationFrame(animate);
       }
-
       animate();
-      if (prefersReducedMotion) {
-        window.addEventListener('pointermove', () => renderer.render(scene, camera), { passive: true });
+    })();
+
+    // --- 0B. Fullscreen Ambient 3D Depth Field (Scroll-Reactive) ---
+    (function initAmbient3D() {
+      const canvas = document.getElementById('bg-3d-stage');
+      if (!canvas || typeof THREE === 'undefined' || prefersReducedMotion) return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 12;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+      const count = 180;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 26;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 18;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 14;
       }
+      const field = new THREE.Points(
+        new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(positions, 3)),
+        new THREE.PointsMaterial({ color: 0x4a1414, size: 0.055, transparent: true, opacity: 0.14 })
+      );
+      scene.add(field);
+
+      let mouseX = 0;
+      let mouseY = 0;
+      window.addEventListener('pointermove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      });
+
+      const clock = new THREE.Clock();
+      function tick() {
+        const t = clock.getElapsedTime();
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        sceneBridge.scrollProgress = window.scrollY / maxScroll;
+
+        field.rotation.y = t * 0.018 + mouseX * 0.14;
+        field.rotation.x = sceneBridge.scrollProgress * 0.35 + mouseY * 0.08;
+        field.position.y = -sceneBridge.scrollProgress * 2.2;
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(tick);
+      }
+      tick();
     })();
 
     // --- 1. Sliding Pill Helper ---
@@ -1064,7 +1234,6 @@
       btn.addEventListener('click', () => setActiveFilter(btn));
     });
 
-    // Initialize sliders on load & resize
     function initSliders() {
       const currentNav = navButtons.find((b) => b.classList.contains('text-cream')) || navButtons[0];
       moveSlider(navIndicator, currentNav, navContainer);
@@ -1079,12 +1248,33 @@
       moveSlider(filterIndicator, currentFilter, filterContainer);
     });
 
-    // --- 2. Mouse-Follow Spotlight Glow on Bento Cards ---
+    // --- 2. Mouse-Follow Spotlight Glow + 3D Perspective Tilt on Bento Cards ---
     repoCards.forEach((card) => {
       card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+
+        if (!prefersReducedMotion && activeCardEl !== card) {
+          const rx = ((y / rect.height) - 0.5) * -7;
+          const ry = ((x / rect.width) - 0.5) * 7;
+          card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+        }
+      });
+
+      card.addEventListener('mouseenter', () => {
+        sceneBridge.setFocus(card.dataset.repo);
+      });
+
+      card.addEventListener('mouseleave', () => {
+        if (activeCardEl !== card) {
+          card.style.transform = '';
+        }
+        if (!activeCardEl) {
+          sceneBridge.setFocus(null);
+        }
       });
     });
 
@@ -1191,8 +1381,18 @@
       if (!data) return;
 
       activeCardEl = card;
-      const accent = accentMap[data.accent];
+      card.style.transform = '';
+      sceneBridge.setFocus(repoKey);
+      sceneBridge.mode = 'explode';
+      document.querySelectorAll('.core-mode-btn').forEach((b) => {
+        const active = b.dataset.mode === 'explode';
+        b.classList.toggle('bg-crimson', active);
+        b.classList.toggle('text-cream', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('text-burgundy/75', !active);
+      });
 
+      const accent = accentMap[data.accent];
       const firstRect = card.getBoundingClientRect();
 
       detailContent.classList.remove('show-content');
@@ -1210,7 +1410,6 @@
       }
 
       const lastRect = detailPanel.getBoundingClientRect();
-
       const deltaX = firstRect.left - lastRect.left;
       const deltaY = firstRect.top - lastRect.top;
       const scaleX = firstRect.width / lastRect.width;
@@ -1236,6 +1435,7 @@
     function closeDetailPanel(instant = false) {
       if (!activeCardEl) return;
       const targetCard = activeCardEl;
+      sceneBridge.setFocus(null);
 
       if (prefersReducedMotion || instant) {
         detailContent.classList.remove('show-content');
@@ -1247,7 +1447,6 @@
       }
 
       detailContent.classList.remove('show-content');
-
       const firstRect = detailPanel.getBoundingClientRect();
 
       bentoGrid.classList.remove('hidden');
