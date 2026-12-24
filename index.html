@@ -1,9 +1,22 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="scroll-smooth" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Handik Ardiansyah — Systems & Web Portfolio</title>
+  <meta name="description" content="Portofolio Handik Ardiansyah — sistem inventaris bahan baku, kustomisasi dashboard AdminLTE, dan eksperimen lab instalasi teknis." />
+
+  <!-- Open Graph / Twitter Card -->
+  <meta property="og:title" content="Handik Ardiansyah — Systems & Web Portfolio" />
+  <meta property="og:description" content="Sistem inventaris bahan baku, kustomisasi dashboard admin operasional, dan dokumentasi lab instalasi teknis." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://github.com/HandikArdiansyah" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Handik Ardiansyah — Systems & Web Portfolio" />
+  <meta name="twitter:description" content="Systems & Web Builder — raw-material-inventory, adminlte, installation-lab." />
+
+  <!-- Inline SVG Favicon (Monogram HA) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%234A1414'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%23F8FCAC'%3EHA%3C/text%3E%3C/svg%3E" />
 
   <!-- Google Fonts: Space Grotesk, Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,19 +48,56 @@
     };
   </script>
 
-  <!-- Three.js (WebGL CDN for Fullscreen Scroll-Reactive 3D Field) -->
+  <!-- Three.js (WebGL CDN for Fullscreen Scroll-Reactive 3D Constellation Field) -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
   <style>
-    :root {
-      --bg-base: #FAFCE8;
-      --bg-sage: #EEF5EE;
-      --surface-card: rgba(255, 255, 252, 0.88);
+    /* Theme Tokens */
+    :root,
+    [data-theme="light"] {
+      --bg-gradient: linear-gradient(155deg, #FAFCE8 0%, #F4F9F0 48%, #EEF5EA 100%);
+      --text-primary: #4A1414;
+      --text-muted: rgba(74, 20, 20, 0.72);
+      --text-subtle: rgba(74, 20, 20, 0.58);
+      --surface-nav: rgba(255, 255, 250, 0.84);
+      --surface-card: linear-gradient(180deg, rgba(255, 255, 252, 0.92) 0%, rgba(244, 249, 242, 0.86) 100%);
+      --surface-panel: rgba(255, 255, 253, 0.95);
+      --surface-chip: rgba(255, 255, 255, 0.86);
+      --surface-sub: rgba(238, 245, 236, 0.88);
+      --surface-sub-alt: rgba(250, 246, 235, 0.9);
+      --surface-term: rgba(251, 253, 241, 0.95);
       --border-subtle: rgba(74, 20, 20, 0.14);
-      --accent-maroon: #4A1414;
+      --border-hover: rgba(74, 20, 20, 0.32);
+      --grid-line: rgba(74, 20, 20, 0.048);
+      --card-shadow: 0 14px 36px -18px rgba(74, 20, 20, 0.24);
+      --card-shadow-hover: 0 28px 58px -22px rgba(74, 20, 20, 0.34);
       --accent-crimson: #C94E4E;
       --accent-mint: #B7DABB;
       --accent-cream: #F8FCAC;
+      --cursor-ring: rgba(74, 20, 20, 0.45);
+    }
+
+    [data-theme="dark"] {
+      --bg-gradient: linear-gradient(155deg, #210808 0%, #2B0D0D 52%, #1A0606 100%);
+      --text-primary: #F8FCAC;
+      --text-muted: rgba(248, 252, 172, 0.78);
+      --text-subtle: rgba(248, 252, 172, 0.56);
+      --surface-nav: rgba(42, 12, 12, 0.86);
+      --surface-card: linear-gradient(180deg, rgba(58, 17, 17, 0.88) 0%, rgba(38, 11, 11, 0.9) 100%);
+      --surface-panel: rgba(44, 13, 13, 0.96);
+      --surface-chip: rgba(66, 20, 20, 0.82);
+      --surface-sub: rgba(28, 8, 8, 0.72);
+      --surface-sub-alt: rgba(34, 10, 10, 0.76);
+      --surface-term: rgba(22, 6, 6, 0.88);
+      --border-subtle: rgba(248, 252, 172, 0.16);
+      --border-hover: rgba(248, 252, 172, 0.38);
+      --grid-line: rgba(248, 252, 172, 0.055);
+      --card-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.65);
+      --card-shadow-hover: 0 30px 64px -20px rgba(0, 0, 0, 0.82);
+      --accent-crimson: #C94E4E;
+      --accent-mint: #B7DABB;
+      --accent-cream: #F8FCAC;
+      --cursor-ring: rgba(248, 252, 172, 0.55);
     }
 
     * {
@@ -55,12 +105,22 @@
     }
 
     body {
-      background: linear-gradient(155deg, #FAFCE8 0%, #F4F9F0 48%, #EEF5EA 100%);
-      color: var(--accent-maroon);
+      background: var(--bg-gradient);
+      color: var(--text-primary);
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
       min-height: 100vh;
+      transition: background 0.45s ease, color 0.35s ease;
     }
+
+    .text-theme { color: var(--text-primary); }
+    .text-theme-muted { color: var(--text-muted); }
+    .text-theme-subtle { color: var(--text-subtle); }
+    .border-theme { border-color: var(--border-subtle); }
+    .bg-theme-chip { background-color: var(--surface-chip); }
+    .bg-theme-sub { background-color: var(--surface-sub); }
+    .bg-theme-sub-alt { background-color: var(--surface-sub-alt); }
+    .bg-theme-term { background-color: var(--surface-term); }
 
     /* Fullscreen 3D Background Stage */
     #bg-3d-stage {
@@ -75,8 +135,8 @@
     /* Subtle Editorial Grid Overlay */
     .editorial-grid {
       background-image:
-        linear-gradient(to right, rgba(74, 20, 20, 0.048) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(74, 20, 20, 0.048) 1px, transparent 1px);
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 58%, transparent 100%);
       -webkit-mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 58%, transparent 100%);
@@ -84,10 +144,11 @@
 
     /* Floating Navigation Pill & Active Slider */
     .nav-pill-track {
-      background: rgba(255, 255, 250, 0.84);
-      border: 1px solid rgba(74, 20, 20, 0.16);
+      background: var(--surface-nav);
+      border: 1px solid var(--border-subtle);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
 
     #nav-indicator,
@@ -100,17 +161,18 @@
     /* Bento Card with Tag-Matched Mouse-Follow Spotlight + 3D Perspective Tilt */
     .bento-card {
       position: relative;
-      background: linear-gradient(180deg, rgba(255, 255, 252, 0.92) 0%, rgba(244, 249, 242, 0.86) 100%);
+      background: var(--surface-card);
       border: 1px solid var(--border-subtle);
       overflow: hidden;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 14px 36px -18px rgba(74, 20, 20, 0.24);
+      box-shadow: var(--card-shadow);
       transform-style: preserve-3d;
       transition:
         border-color 0.35s ease,
         box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.35s ease;
       will-change: transform;
     }
 
@@ -153,8 +215,14 @@
     }
 
     .bento-card:hover {
-      border-color: rgba(74, 20, 20, 0.32);
-      box-shadow: 0 28px 58px -22px rgba(74, 20, 20, 0.34);
+      border-color: var(--border-hover);
+      box-shadow: var(--card-shadow-hover);
+    }
+
+    /* Dark Mode contrast tuning for yellow spotlight on Lab card */
+    [data-theme="dark"] #card-installation-lab {
+      --spot-color: rgba(248, 252, 172, 0.16);
+      --glow-color: rgba(248, 252, 172, 0.85);
     }
 
     /* Morphing CTA Button (Pill -> Expanded Bar) */
@@ -166,7 +234,7 @@
       gap: 0.6rem;
       overflow: hidden;
       transition:
-        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
         padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
         border-radius 0.4s cubic-bezier(0.22, 1, 0.36, 1),
         box-shadow 0.35s ease,
@@ -205,6 +273,35 @@
       to { transform: scale(4); opacity: 0; }
     }
 
+    /* Custom Magnetic Cursor Ring (Desktop Only) */
+    #magnetic-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--cursor-ring);
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1);
+      transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
+      will-change: transform;
+    }
+    #magnetic-cursor.is-active {
+      opacity: 1;
+    }
+    #magnetic-cursor.is-hover {
+      width: 52px;
+      height: 52px;
+      border-color: #C94E4E;
+      background-color: rgba(201, 78, 78, 0.08);
+    }
+    @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+      #magnetic-cursor { display: none !important; }
+    }
+
     /* Scroll Reveal */
     .reveal {
       opacity: 0;
@@ -219,11 +316,14 @@
 
     /* FLIP Morphing Detail Panel */
     #morph-detail-panel {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-subtle);
       transform-origin: top left;
       will-change: transform, opacity;
       transition:
         opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.35s ease;
+        border-color 0.35s ease,
+        background 0.35s ease;
     }
 
     .detail-inner-stagger > * {
@@ -241,6 +341,7 @@
     .detail-inner-stagger.show-content > *:nth-child(2) { transition-delay: 0.14s; }
     .detail-inner-stagger.show-content > *:nth-child(3) { transition-delay: 0.2s; }
     .detail-inner-stagger.show-content > *:nth-child(4) { transition-delay: 0.26s; }
+    .detail-inner-stagger.show-content > *:nth-child(5) { transition-delay: 0.32s; }
 
     /* Mini Visual Animations */
     @keyframes pulseBar {
@@ -285,7 +386,10 @@
 </head>
 <body class="antialiased selection:bg-mint/70 selection:text-burgundy">
 
-  <!-- Fullscreen Scroll-Reactive 3D Field + Editorial Grid -->
+  <!-- Custom Magnetic Cursor Ring (Desktop Only) -->
+  <div id="magnetic-cursor" aria-hidden="true"></div>
+
+  <!-- Fullscreen Scroll-Reactive 3D Constellation Field + Editorial Grid -->
   <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
     <canvas id="bg-3d-stage" aria-hidden="true"></canvas>
     <div class="editorial-grid absolute inset-0"></div>
@@ -295,43 +399,66 @@
   <header class="fixed top-4 sm:top-6 inset-x-0 z-50 px-4 flex justify-center">
     <nav
       aria-label="Primary Navigation"
-      class="nav-pill-track rounded-full px-2 py-2 flex items-center gap-1 sm:gap-2 shadow-xl shadow-burgundy/10 max-w-full"
+      class="nav-pill-track rounded-full px-2 py-2 flex items-center gap-1 sm:gap-2 shadow-xl shadow-black/10 max-w-full"
     >
       <!-- Logo -->
       <a
         href="#overview"
-        class="flex items-center gap-2 pl-3 pr-2 sm:pr-3 py-1 rounded-full font-display font-bold tracking-tight text-burgundy hover:text-crimson transition-colors"
+        class="flex items-center gap-2 pl-3 pr-2 sm:pr-3 py-1 rounded-full font-display font-bold tracking-tight text-theme hover:text-crimson transition-colors"
       >
-        <span class="w-7 h-7 rounded-full bg-burgundy text-cream text-xs font-extrabold flex items-center justify-center shadow-md shadow-burgundy/25">
+        <span class="w-7 h-7 rounded-full bg-burgundy text-cream text-xs font-extrabold flex items-center justify-center shadow-md shadow-black/25 border border-cream/20">
           HA
         </span>
         <span class="hidden sm:inline text-sm">HA.</span>
       </a>
 
       <!-- Sliding Nav Items -->
-      <div id="nav-container" class="relative flex items-center p-0.5 rounded-full bg-mint/35 border border-burgundy/10">
+      <div id="nav-container" class="relative flex items-center p-0.5 rounded-full bg-mint/30 border border-theme">
         <div id="nav-indicator" class="absolute top-0.5 bottom-0.5 left-0 rounded-full bg-crimson shadow-sm pointer-events-none"></div>
 
         <button
           data-target="#overview"
-          class="nav-item relative z-10 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-cream rounded-full transition-colors whitespace-nowrap"
+          class="nav-item relative z-10 px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-cream rounded-full transition-colors whitespace-nowrap"
         >
           Overview
         </button>
         <button
+          data-target="#stack"
+          class="nav-item relative z-10 px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-theme-muted hover:text-theme rounded-full transition-colors whitespace-nowrap"
+        >
+          Stack
+        </button>
+        <button
           data-target="#repositories"
-          class="nav-item relative z-10 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-burgundy/75 hover:text-burgundy rounded-full transition-colors whitespace-nowrap"
+          class="nav-item relative z-10 px-2.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-theme-muted hover:text-theme rounded-full transition-colors whitespace-nowrap"
         >
           Repositories
         </button>
       </div>
 
-      <!-- Direct GitHub Icon/Link -->
+      <!-- Theme Toggle (Light Warm Sage <-> Dark Burgundy) -->
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Ganti tema terang atau gelap"
+        title="Ganti Tema (Light / Dark)"
+        class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-theme-chip border border-theme text-theme hover:border-crimson transition-all"
+      >
+        <svg id="icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" stroke-linecap="round"/>
+        </svg>
+        <svg id="icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- Direct GitHub Link -->
       <a
         href="https://github.com/HandikArdiansyah"
         target="_blank"
         rel="noopener noreferrer"
-        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cream/90 border border-burgundy/15 text-burgundy text-xs font-mono hover:bg-mint hover:border-burgundy/25 transition-all"
+        class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cream border border-burgundy/15 text-burgundy text-xs font-mono hover:bg-mint transition-all"
       >
         <span>GitHub</span>
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -348,7 +475,7 @@
     <section id="overview" class="reveal is-visible mb-16 sm:mb-24 scroll-mt-28">
       <div class="flex flex-col items-start gap-6 max-w-3xl">
         <!-- Status Pill -->
-        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/85 border border-burgundy/15 shadow-sm text-xs font-mono text-burgundy">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-theme-chip border border-theme shadow-sm text-xs font-mono text-theme">
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-crimson opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-crimson"></span>
@@ -356,22 +483,22 @@
           <span>github.com/HandikArdiansyah</span>
         </div>
 
-        <h1 class="font-display text-4xl sm:text-6xl lg:text-[4.2rem] font-bold tracking-tight text-burgundy leading-[1.05]">
+        <h1 class="font-display text-4xl sm:text-6xl lg:text-[4.2rem] font-bold tracking-tight text-theme leading-[1.05]">
           Handik Ardiansyah
           <span class="block mt-2 text-crimson">
             Systems & Web Builder.
           </span>
         </h1>
 
-        <p class="text-base sm:text-lg text-burgundy/75 leading-relaxed max-w-2xl">
-          Merancang sistem inventaris bahan baku, kustomisasi dashboard admin operasional, dan eksperimen instalasi teknis yang terstruktur. Klik setiap kartu proyek di bawah untuk membuka detail lengkap langsung di halaman.
+        <p class="text-base sm:text-lg text-theme-muted leading-relaxed max-w-2xl">
+          Merancang sistem inventaris bahan baku, kustomisasi dashboard admin operasional, dan eksperimen instalasi teknis yang terstruktur. Klik setiap kartu proyek di bawah untuk membuka detail lengkap langsung di halaman (atau tekan <kbd class="px-1.5 py-0.5 rounded bg-theme-chip border border-theme font-mono text-xs">Esc</kbd> untuk menutup).
         </p>
 
         <!-- Morphing CTA Buttons -->
         <div class="flex flex-wrap items-center gap-3 pt-2">
           <button
             id="cta-explore"
-            class="morph-btn px-6 py-3 rounded-full bg-crimson hover:bg-[#b84242] text-cream font-semibold text-sm shadow-lg shadow-crimson/25"
+            class="morph-btn magnetic-target px-6 py-3 rounded-full bg-crimson hover:bg-[#b84242] text-cream font-semibold text-sm shadow-lg shadow-crimson/25"
           >
             <span>Jelajahi Repo</span>
             <span class="morph-extra font-mono text-xs opacity-95">→ 3 Proyek</span>
@@ -384,7 +511,7 @@
             href="https://github.com/HandikArdiansyah"
             target="_blank"
             rel="noopener noreferrer"
-            class="morph-btn px-5 py-3 rounded-full bg-white/90 border border-burgundy/20 text-burgundy hover:bg-mint/70 hover:border-burgundy/30 text-sm font-medium shadow-sm"
+            class="morph-btn magnetic-target px-5 py-3 rounded-full bg-theme-chip border border-theme text-theme hover:bg-mint hover:text-burgundy text-sm font-medium shadow-sm"
           >
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.38-3.87-1.38-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
@@ -395,29 +522,98 @@
         </div>
       </div>
 
-      <!-- Compact Summary Strip -->
+      <!-- Compact Summary Strip (with Live GitHub API indicator) -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mt-10">
-        <div class="rounded-2xl bg-white/82 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Repositories</span>
-          <span class="font-display text-2xl font-bold text-burgundy">03 <span class="text-xs font-mono font-normal text-crimson">featured</span></span>
+        <div class="rounded-2xl bg-theme-chip border border-theme shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-theme-subtle">Repositories</span>
+          <span class="font-display text-2xl font-bold text-theme">
+            <span id="stat-repo-count">03</span>
+            <span class="text-xs font-mono font-normal text-crimson">featured</span>
+          </span>
         </div>
-        <div class="rounded-2xl bg-mint/40 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Core Focus</span>
-          <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Inventory & Admin UI</span>
+        <div class="rounded-2xl bg-mint/35 border border-theme shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-theme-subtle">Core Focus</span>
+          <span class="font-display text-lg sm:text-xl font-semibold text-theme">Inventory & Admin UI</span>
         </div>
-        <div class="col-span-2 sm:col-span-1 rounded-2xl bg-cream/70 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Lab Status</span>
-          <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Active Documentation</span>
+        <div class="col-span-2 sm:col-span-1 rounded-2xl bg-cream/65 border border-burgundy/15 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/65">GitHub Feed</span>
+          <span id="github-sync-status" class="font-display text-lg sm:text-xl font-semibold text-burgundy flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-crimson animate-pulse"></span>
+            Syncing...
+          </span>
         </div>
       </div>
     </section>
 
-    <!-- 3. Repositories Section (Filter + Bento Grid + Integrated Morph Panel) -->
+    <!-- 3. Tech Stack & Workflow Section -->
+    <section id="stack" class="reveal mb-16 sm:mb-24 scroll-mt-28">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-crimson font-semibold">Capabilities</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-theme mt-1">
+            Stack & Workflow
+          </h2>
+        </div>
+        <span class="font-mono text-xs text-theme-subtle">01 System · 02 Dashboard · 03 Lab</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div class="rounded-3xl bg-theme-chip border border-theme p-5 sm:p-6 backdrop-blur-md shadow-sm flex flex-col gap-3">
+          <div class="inline-flex self-start items-center gap-2 px-2.5 py-1 rounded-full bg-mint text-burgundy font-mono text-[11px] font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-burgundy"></span>
+            SYSTEM ARCHITECTURE
+          </div>
+          <h3 class="font-display text-lg font-bold text-theme">Inventory & Flow</h3>
+          <p class="text-sm text-theme-muted leading-relaxed">
+            Merancang alur pencatatan barang masuk, stok aktif, dan pengeluaran material dengan struktur data yang mudah diaudit.
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme text-theme">Stock Ledger</span>
+            <span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme text-theme">CRUD</span>
+            <span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme text-theme">Reporting</span>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-theme-chip border border-theme p-5 sm:p-6 backdrop-blur-md shadow-sm flex flex-col gap-3">
+          <div class="inline-flex self-start items-center gap-2 px-2.5 py-1 rounded-full bg-crimson text-cream font-mono text-[11px] font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-cream"></span>
+            DASHBOARD UI
+          </div>
+          <h3 class="font-display text-lg font-bold text-theme">Admin & Telemetry</h3>
+          <p class="text-sm text-theme-muted leading-relaxed">
+            Kustomisasi antarmuka AdminLTE untuk panel kontrol operasional, tabel data terstruktur, dan navigasi web responsif.
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme text-theme">AdminLTE</span>
+            <span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme text-theme">UI Modules</span>
+            <span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme text-theme">Responsive</span>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-theme-chip border border-theme p-5 sm:p-6 backdrop-blur-md shadow-sm flex flex-col gap-3">
+          <div class="inline-flex self-start items-center gap-2 px-2.5 py-1 rounded-full bg-cream text-burgundy border border-burgundy/15 font-mono text-[11px] font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-crimson"></span>
+            TECHNICAL LAB
+          </div>
+          <h3 class="font-display text-lg font-bold text-theme">Setup & Notes</h3>
+          <p class="text-sm text-theme-muted leading-relaxed">
+            Dokumentasi instalasi, konfigurasi environment, dan catatan reproduksi setup sebelum diterapkan ke proyek utama.
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme text-theme">CLI / Env</span>
+            <span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme text-theme">Testing</span>
+            <span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme text-theme">Docs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Repositories Section (Filter + Bento Grid + Integrated Morph Panel) -->
     <section id="repositories" class="reveal mb-12 scroll-mt-28">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <span class="font-mono text-xs uppercase tracking-widest text-crimson font-semibold">Featured Works</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-bold text-burgundy mt-1">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-theme mt-1">
             Repository
           </h2>
         </div>
@@ -425,7 +621,7 @@
         <!-- Sliding Filter Pill -->
         <div
           id="filter-container"
-          class="relative inline-flex items-center p-1 rounded-full bg-white/85 border border-burgundy/15 shadow-sm self-start sm:self-auto backdrop-blur-md"
+          class="relative inline-flex items-center p-1 rounded-full bg-theme-chip border border-theme shadow-sm self-start sm:self-auto backdrop-blur-md"
           role="tablist"
           aria-label="Filter Repositories"
         >
@@ -434,13 +630,13 @@
           <button data-filter="all" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-cream rounded-full transition-colors">
             Semua (3)
           </button>
-          <button data-filter="system" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-burgundy/70 hover:text-burgundy rounded-full transition-colors">
+          <button data-filter="system" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-theme-muted hover:text-theme rounded-full transition-colors">
             System
           </button>
-          <button data-filter="dashboard" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-burgundy/70 hover:text-burgundy rounded-full transition-colors">
+          <button data-filter="dashboard" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-theme-muted hover:text-theme rounded-full transition-colors">
             Dashboard
           </button>
-          <button data-filter="lab" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-burgundy/70 hover:text-burgundy rounded-full transition-colors">
+          <button data-filter="lab" class="filter-btn relative z-10 px-3.5 py-1.5 text-xs font-mono font-medium text-theme-muted hover:text-theme rounded-full transition-colors">
             Lab
           </button>
         </div>
@@ -466,7 +662,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-burgundy"></span>
                 REPO 01 · SYSTEM
               </span>
-              <span class="text-xs font-mono text-burgundy/65 flex items-center gap-1">
+              <span class="text-xs font-mono text-theme-subtle flex items-center gap-1">
                 Expand
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -474,28 +670,29 @@
               </span>
             </div>
 
-            <h3 class="font-display text-2xl font-bold text-burgundy tracking-tight">
+            <h3 class="font-display text-2xl font-bold text-theme tracking-tight">
               raw-material-inventory
             </h3>
-            <p class="text-sm text-burgundy/75 mt-2 leading-relaxed max-w-xl">
+            <p class="text-sm text-theme-muted mt-2 leading-relaxed max-w-xl">
               Sistem inventaris bahan baku untuk mengelola stok, alur masuk/keluar material, dan pelacakan ketersediaan secara rapi dan terukur.
             </p>
+            <div id="meta-raw-material-inventory" class="flex flex-wrap items-center gap-2 mt-3 font-mono text-[11px] text-theme-subtle"></div>
           </div>
 
           <!-- Mini Stock Flow Visual -->
-          <div class="mt-6 rounded-2xl bg-[#EEF5EC]/90 border border-burgundy/10 p-4">
-            <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
+          <div class="mt-6 rounded-2xl bg-theme-sub border border-theme p-4">
+            <div class="flex items-center justify-between text-[11px] font-mono text-theme-muted mb-3">
               <span>Material Flow Pipeline</span>
-              <span class="text-burgundy font-semibold">IN → STOCK → OUT</span>
+              <span class="text-theme font-semibold">IN → STOCK → OUT</span>
             </div>
             <svg viewBox="0 0 360 44" class="w-full h-11 overflow-visible">
-              <path d="M10 22 L120 22 L240 22 L350 22" stroke="rgba(74,20,20,0.16)" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M10 22 L120 22 L240 22 L350 22" stroke="rgba(183,218,187,0.45)" stroke-width="3" fill="none" stroke-linecap="round"/>
               <path d="M10 22 L350 22" stroke="#4A1414" stroke-width="3" fill="none" stroke-linecap="round" class="flow-line"/>
               <circle cx="20" cy="22" r="7" fill="#FFFFFF" stroke="#4A1414" stroke-width="2.5"/>
               <circle cx="180" cy="22" r="9" fill="#B7DABB" stroke="#4A1414" stroke-width="2.5"/>
               <circle cx="340" cy="22" r="7" fill="#C94E4E" stroke="#4A1414" stroke-width="2"/>
             </svg>
-            <div class="flex justify-between text-[10px] font-mono text-burgundy/65 mt-1">
+            <div class="flex justify-between text-[10px] font-mono text-theme-subtle mt-1">
               <span>Penerimaan</span>
               <span>Gudang Aktif</span>
               <span>Pengeluaran</span>
@@ -520,7 +717,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-cream"></span>
                 REPO 02 · DASHBOARD
               </span>
-              <span class="text-xs font-mono text-burgundy/65 flex items-center gap-1">
+              <span class="text-xs font-mono text-theme-subtle flex items-center gap-1">
                 Expand
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -528,17 +725,18 @@
               </span>
             </div>
 
-            <h3 class="font-display text-2xl font-bold text-burgundy tracking-tight">
+            <h3 class="font-display text-2xl font-bold text-theme tracking-tight">
               adminlte
             </h3>
-            <p class="text-sm text-burgundy/75 mt-2 leading-relaxed">
+            <p class="text-sm text-theme-muted mt-2 leading-relaxed">
               Implementasi dan kustomisasi dashboard admin berbasis AdminLTE untuk kebutuhan kontrol panel, tabel data, dan navigasi operasional.
             </p>
+            <div id="meta-adminlte" class="flex flex-wrap items-center gap-2 mt-3 font-mono text-[11px] text-theme-subtle"></div>
           </div>
 
           <!-- Mini Dashboard Bars Visual -->
-          <div class="mt-6 rounded-2xl bg-[#FAF6EB]/90 border border-burgundy/10 p-4">
-            <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
+          <div class="mt-6 rounded-2xl bg-theme-sub-alt border border-theme p-4">
+            <div class="flex items-center justify-between text-[11px] font-mono text-theme-muted mb-3">
               <span>Panel Telemetry</span>
               <span class="text-crimson font-semibold">UI Modules</span>
             </div>
@@ -562,7 +760,7 @@
           role="button"
           aria-label="Buka detail installation-lab"
           style="--glow-color: rgba(235, 242, 130, 0.98); --spot-color: rgba(248, 252, 172, 0.56);"
-          class="bento-card repo-card md:col-span-12 rounded-3xl p-6 sm:p-7 cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 items-center focus:outline-none focus:ring-2 focus:ring-burgundy/40"
+          class="bento-card repo-card md:col-span-12 rounded-3xl p-6 sm:p-7 cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 items-center focus:outline-none focus:ring-2 focus:ring-cream"
         >
           <div class="lg:col-span-7">
             <div class="flex items-center justify-between sm:justify-start gap-4 mb-4">
@@ -570,7 +768,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-crimson"></span>
                 REPO 03 · LAB
               </span>
-              <span class="text-xs font-mono text-burgundy/65 flex items-center gap-1">
+              <span class="text-xs font-mono text-theme-subtle flex items-center gap-1">
                 Expand
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -578,33 +776,34 @@
               </span>
             </div>
 
-            <h3 class="font-display text-2xl font-bold text-burgundy tracking-tight">
+            <h3 class="font-display text-2xl font-bold text-theme tracking-tight">
               installation-lab
             </h3>
-            <p class="text-sm text-burgundy/75 mt-2 leading-relaxed max-w-2xl">
+            <p class="text-sm text-theme-muted mt-2 leading-relaxed max-w-2xl">
               Eksperimen dan dokumentasi instalasi / lab teknis sistem — catatan konfigurasi, pengujian environment, dan langkah reproduksi setup yang terdokumentasi.
             </p>
+            <div id="meta-installation-lab" class="flex flex-wrap items-center gap-2 mt-3 font-mono text-[11px] text-theme-subtle"></div>
           </div>
 
           <!-- Mini Terminal / Lab Pulse -->
-          <div class="lg:col-span-5 rounded-2xl bg-[#FBFDF1]/95 border border-burgundy/15 p-4 font-mono text-xs leading-relaxed shadow-inner">
-            <div class="flex items-center gap-1.5 mb-3 pb-2 border-b border-burgundy/10">
+          <div class="lg:col-span-5 rounded-2xl bg-theme-term border border-theme p-4 font-mono text-xs leading-relaxed shadow-inner">
+            <div class="flex items-center gap-1.5 mb-3 pb-2 border-b border-theme">
               <span class="w-2.5 h-2.5 rounded-full bg-crimson"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-cream border border-burgundy/25"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-mint border border-burgundy/20"></span>
-              <span class="ml-2 text-[10px] text-burgundy/60">lab@handik:~/installation-lab</span>
+              <span class="ml-2 text-[10px] text-theme-subtle">lab@handik:~/installation-lab</span>
             </div>
-            <p class="text-burgundy/80"><span class="text-crimson font-bold">$</span> init environment --verify</p>
-            <p class="text-burgundy mt-1 font-medium">✓ setup notes & config ready</p>
-            <p class="text-burgundy/80 mt-1"><span class="text-crimson font-bold">$</span> status --watch<span class="cursor-blink inline-block w-2 h-3.5 bg-burgundy ml-1 align-middle"></span></p>
+            <p class="text-theme-muted"><span class="text-crimson font-bold">$</span> init environment --verify</p>
+            <p class="text-theme mt-1 font-medium">✓ setup notes & config ready</p>
+            <p class="text-theme-muted mt-1"><span class="text-crimson font-bold">$</span> status --watch<span class="cursor-blink inline-block w-2 h-3.5 bg-crimson ml-1 align-middle"></span></p>
           </div>
         </article>
       </div>
 
-      <!-- 4. Integrated FLIP Morphing Detail Panel (Expands in-place as part of the page) -->
+      <!-- 5. Integrated FLIP Morphing Detail Panel (Expands in-place as part of the page) -->
       <div
         id="morph-detail-panel"
-        class="hidden rounded-3xl bg-white/95 border border-burgundy/20 p-6 sm:p-8 lg:p-10 shadow-2xl shadow-burgundy/15 backdrop-blur-xl relative overflow-hidden"
+        class="hidden rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl shadow-black/15 backdrop-blur-xl relative overflow-hidden"
         aria-live="polite"
       >
         <div id="detail-content" class="detail-inner-stagger space-y-6">
@@ -614,14 +813,14 @@
     </section>
   </main>
 
-  <!-- 5. Minimal Footer -->
-  <footer class="relative z-10 border-t border-burgundy/12 mt-8 backdrop-blur-sm">
+  <!-- 6. Minimal Footer -->
+  <footer class="relative z-10 border-t border-theme mt-8 backdrop-blur-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-center">
       <a
         href="https://github.com/HandikArdiansyah"
         target="_blank"
         rel="noopener noreferrer"
-        class="text-xs font-mono text-burgundy/75 hover:text-crimson transition-colors flex items-center gap-2"
+        class="text-xs font-mono text-theme-muted hover:text-crimson transition-colors flex items-center gap-2"
       >
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.38-3.87-1.38-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
@@ -635,7 +834,7 @@
   </footer>
 
   <script>
-    // Repository metadata grounded on HandikArdiansyah's 3 reference repos
+    // Repository metadata grounded on HandikArdiansyah's 3 reference repos (enriched live via GitHub API)
     const REPO_DATA = {
       'raw-material-inventory': {
         tag: 'REPO 01 · SYSTEM',
@@ -654,6 +853,7 @@
           'Pemantauan status stok untuk memudahkan audit dan pengadaan ulang.',
           'Struktur modul yang jelas agar mudah dikembangkan ke pelaporan lanjutan.',
         ],
+        live: null,
       },
       adminlte: {
         tag: 'REPO 02 · DASHBOARD',
@@ -672,6 +872,7 @@
           'Penyajian tabel, kartu metrik, dan navigasi operasional yang terstruktur.',
           'Disesuaikan untuk kebutuhan integrasi cepat dengan backend atau modul bisnis.',
         ],
+        live: null,
       },
       'installation-lab': {
         tag: 'REPO 03 · LAB',
@@ -690,27 +891,28 @@
           'Tempat menguji skenario setup sebelum diterapkan di lingkungan utama.',
           'Referensi cepat untuk troubleshooting dan replikasi environment.',
         ],
+        live: null,
       },
     };
 
     const accentMap = {
       mint: {
         badge: 'bg-mint text-burgundy border-burgundy/15 font-semibold',
-        border: 'rgba(74, 20, 20, 0.25)',
-        btn: 'bg-burgundy hover:bg-crimson text-cream',
-        dot: 'bg-burgundy',
+        border: 'rgba(183, 218, 187, 0.75)',
+        btn: 'bg-burgundy hover:bg-crimson text-cream border border-mint/30',
+        dot: 'bg-mint',
         dotBadge: 'bg-burgundy',
       },
       crimson: {
         badge: 'bg-crimson text-cream border-crimson/30 font-semibold',
-        border: 'rgba(201, 78, 78, 0.5)',
+        border: 'rgba(201, 78, 78, 0.72)',
         btn: 'bg-crimson hover:bg-[#b84242] text-cream',
         dot: 'bg-crimson',
         dotBadge: 'bg-cream',
       },
       cream: {
         badge: 'bg-cream text-burgundy border-burgundy/20 font-semibold',
-        border: 'rgba(74, 20, 20, 0.28)',
+        border: 'rgba(248, 252, 172, 0.75)',
         btn: 'bg-crimson hover:bg-burgundy text-cream',
         dot: 'bg-crimson',
         dotBadge: 'bg-crimson',
@@ -718,19 +920,47 @@
     };
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
 
-    // Shared 3D synchronization bridge for Bento Cards & Fullscreen Scroll-Reactive 3D Field
+    // Shared 3D synchronization bridge for Bento Cards, Theme Toggle & Scroll-Reactive Constellation Field
     const sceneBridge = {
       focusRepo: null,
       scrollProgress: 0,
       pulseEnergy: 0,
+      theme: 'light',
       setFocus(repoKey) {
         this.focusRepo = repoKey;
         this.pulseEnergy = repoKey ? 1.0 : 0.0;
       },
     };
 
-    // --- 0. Fullscreen Scroll-Reactive 3D Field (Synchronized with Bento Card Focus) ---
+    // --- 0A. Theme Toggle (Light Warm Sage <-> Dark Burgundy) ---
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+
+    function applyTheme(mode) {
+      const next = mode === 'dark' ? 'dark' : 'light';
+      htmlEl.setAttribute('data-theme', next);
+      sceneBridge.theme = next;
+      iconSun.classList.toggle('hidden', next !== 'dark');
+      iconMoon.classList.toggle('hidden', next === 'dark');
+      try { localStorage.setItem('ha-theme', next); } catch (_) {}
+    }
+
+    const savedTheme = (() => {
+      try { return localStorage.getItem('ha-theme'); } catch (_) { return null; }
+    })();
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      applyTheme(savedTheme);
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      applyTheme(sceneBridge.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    // --- 0B. Fullscreen Scroll-Reactive 3D Constellation Field ---
     (function initAmbient3D() {
       const canvas = document.getElementById('bg-3d-stage');
       if (!canvas || typeof THREE === 'undefined' || prefersReducedMotion) return;
@@ -743,7 +973,10 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight, false);
 
-      const count = 200;
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const count = 160;
       const positions = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) {
         positions[i * 3] = (Math.random() - 0.5) * 26;
@@ -753,15 +986,40 @@
 
       const fieldMat = new THREE.PointsMaterial({
         color: 0x4a1414,
-        size: 0.058,
+        size: 0.06,
         transparent: true,
-        opacity: 0.16,
+        opacity: 0.18,
       });
       const field = new THREE.Points(
         new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(positions, 3)),
         fieldMat
       );
-      scene.add(field);
+      group.add(field);
+
+      // Lightweight Constellation Lines on first 64 nodes
+      const linePts = [];
+      const linkLimit = 64;
+      const maxDistSq = 4.6 * 4.6;
+      for (let i = 0; i < linkLimit; i++) {
+        const ax = positions[i * 3], ay = positions[i * 3 + 1], az = positions[i * 3 + 2];
+        for (let j = i + 1; j < linkLimit; j++) {
+          const bx = positions[j * 3], by = positions[j * 3 + 1], bz = positions[j * 3 + 2];
+          const d2 = (ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2;
+          if (d2 <= maxDistSq) {
+            linePts.push(ax, ay, az, bx, by, bz);
+          }
+        }
+      }
+      const lineMat = new THREE.LineBasicMaterial({
+        color: 0x4a1414,
+        transparent: true,
+        opacity: 0.055,
+      });
+      const lines = new THREE.LineSegments(
+        new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(linePts, 3)),
+        lineMat
+      );
+      group.add(lines);
 
       let mouseX = 0;
       let mouseY = 0;
@@ -776,10 +1034,11 @@
         renderer.setSize(window.innerWidth, window.innerHeight, false);
       });
 
-      const colorDefault = new THREE.Color(0x4a1414);
+      const colorLightDefault = new THREE.Color(0x4a1414);
+      const colorDarkDefault = new THREE.Color(0xf8fcac);
       const colorMint = new THREE.Color(0x78b587);
       const colorCrimson = new THREE.Color(0xc94e4e);
-      const colorYellow = new THREE.Color(0xd9e06e);
+      const colorYellow = new THREE.Color(0xe5ea7a);
 
       const clock = new THREE.Clock();
       function tick() {
@@ -787,22 +1046,127 @@
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         sceneBridge.scrollProgress = window.scrollY / maxScroll;
 
-        let targetColor = colorDefault;
+        let targetColor = sceneBridge.theme === 'dark' ? colorDarkDefault : colorLightDefault;
         if (sceneBridge.focusRepo === 'raw-material-inventory') targetColor = colorMint;
         else if (sceneBridge.focusRepo === 'adminlte') targetColor = colorCrimson;
         else if (sceneBridge.focusRepo === 'installation-lab') targetColor = colorYellow;
 
         fieldMat.color.lerp(targetColor, 0.08);
-        fieldMat.opacity = 0.15 + sceneBridge.pulseEnergy * 0.12;
+        lineMat.color.lerp(targetColor, 0.08);
 
-        field.rotation.y = t * 0.018 + mouseX * 0.14;
-        field.rotation.x = sceneBridge.scrollProgress * 0.35 + mouseY * 0.08;
-        field.position.y = -sceneBridge.scrollProgress * 2.2;
+        const basePointOp = sceneBridge.theme === 'dark' ? 0.24 : 0.16;
+        const baseLineOp = sceneBridge.theme === 'dark' ? 0.08 : 0.05;
+        fieldMat.opacity = basePointOp + sceneBridge.pulseEnergy * 0.16;
+        lineMat.opacity = baseLineOp + sceneBridge.pulseEnergy * 0.14;
+
+        group.rotation.y = t * 0.018 + mouseX * 0.14;
+        group.rotation.x = sceneBridge.scrollProgress * 0.35 + mouseY * 0.08;
+        group.position.y = -sceneBridge.scrollProgress * 2.1;
 
         renderer.render(scene, camera);
         requestAnimationFrame(tick);
       }
       tick();
+    })();
+
+    // --- 0C. Live GitHub API Integration with Graceful Static Fallback ---
+    async function loadLiveGitHubStats() {
+      const syncEl = document.getElementById('github-sync-status');
+      const repoCountEl = document.getElementById('stat-repo-count');
+      try {
+        const res = await fetch('https://api.github.com/users/HandikArdiansyah/repos?per_page=100');
+        if (!res.ok) throw new Error('GitHub API status ' + res.status);
+        const repos = await res.json();
+        if (!Array.isArray(repos)) throw new Error('Unexpected response');
+
+        if (repoCountEl) {
+          repoCountEl.textContent = String(repos.length).padStart(2, '0');
+        }
+
+        const repoMap = {};
+        repos.forEach((r) => {
+          if (r && r.name) repoMap[r.name.toLowerCase()] = r;
+        });
+
+        Object.keys(REPO_DATA).forEach((key) => {
+          const item = repoMap[key.toLowerCase()];
+          if (!item) return;
+
+          const updatedDate = item.updated_at
+            ? new Date(item.updated_at).toLocaleDateString('id-ID', { year: 'numeric', month: 'short' })
+            : null;
+
+          REPO_DATA[key].live = {
+            language: item.language || null,
+            stars: typeof item.stargazers_count === 'number' ? item.stargazers_count : 0,
+            forks: typeof item.forks_count === 'number' ? item.forks_count : 0,
+            updated: updatedDate,
+            description: item.description || null,
+          };
+
+          const metaEl = document.getElementById(`meta-${key}`);
+          if (metaEl) {
+            const pills = [];
+            if (item.language) pills.push(`<span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme">${item.language}</span>`);
+            pills.push(`<span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme">★ ${item.stargazers_count || 0}</span>`);
+            pills.push(`<span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme">⑂ ${item.forks_count || 0}</span>`);
+            if (updatedDate) pills.push(`<span class="px-2 py-0.5 rounded-full bg-theme-sub border border-theme">upd ${updatedDate}</span>`);
+            metaEl.innerHTML = pills.join('');
+          }
+        });
+
+        if (syncEl) {
+          syncEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#3E8E5A]"></span>Live Synced`;
+        }
+      } catch (_) {
+        if (syncEl) {
+          syncEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-burgundy/60"></span>Offline Cache`;
+        }
+      }
+    }
+    loadLiveGitHubStats();
+
+    // --- 0D. Custom Magnetic Cursor (Desktop Fine Pointer Only) ---
+    (function initMagneticCursor() {
+      const ring = document.getElementById('magnetic-cursor');
+      if (!ring || !isFinePointer || prefersReducedMotion) return;
+
+      let cx = window.innerWidth / 2;
+      let cy = window.innerHeight / 2;
+      let tx = cx;
+      let ty = cy;
+
+      window.addEventListener('pointermove', (e) => {
+        tx = e.clientX;
+        ty = e.clientY;
+        ring.classList.add('is-active');
+      }, { passive: true });
+
+      document.addEventListener('pointerleave', () => {
+        ring.classList.remove('is-active');
+      });
+
+      document.querySelectorAll('.magnetic-target').forEach((btn) => {
+        btn.addEventListener('pointermove', (e) => {
+          const r = btn.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) * 0.18;
+          const dy = (e.clientY - (r.top + r.height / 2)) * 0.18;
+          btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+          ring.classList.add('is-hover');
+        });
+        btn.addEventListener('pointerleave', () => {
+          btn.style.transform = '';
+          ring.classList.remove('is-hover');
+        });
+      });
+
+      function loop() {
+        cx += (tx - cx) * 0.16;
+        cy += (ty - cy) * 0.16;
+        ring.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
+        requestAnimationFrame(loop);
+      }
+      loop();
     })();
 
     // --- 1. Sliding Pill Helper ---
@@ -830,10 +1194,10 @@
       if (!btn) return;
       navButtons.forEach((b) => {
         b.classList.remove('text-cream');
-        b.classList.add('text-burgundy/75');
+        b.classList.add('text-theme-muted');
       });
       btn.classList.add('text-cream');
-      btn.classList.remove('text-burgundy/75');
+      btn.classList.remove('text-theme-muted');
       moveSlider(navIndicator, btn, navContainer);
     }
 
@@ -911,10 +1275,10 @@
     function setActiveFilter(btn) {
       filterButtons.forEach((b) => {
         b.classList.remove('text-cream');
-        b.classList.add('text-burgundy/70');
+        b.classList.add('text-theme-muted');
       });
       btn.classList.add('text-cream');
-      btn.classList.remove('text-burgundy/70');
+      btn.classList.remove('text-theme-muted');
       moveSlider(filterIndicator, btn, filterContainer);
 
       if (activeCardEl) closeDetailPanel(true);
@@ -935,6 +1299,7 @@
       moveSlider(navIndicator, currentNav, navContainer);
       moveSlider(filterIndicator, filterButtons[0], filterContainer);
       updateNavOnScroll();
+      checkDeepLinkHash();
     }
     window.addEventListener('load', initSliders);
     window.addEventListener('resize', () => {
@@ -990,21 +1355,32 @@
       });
     });
 
-    // --- 4. FLIP Shared-Element Morphing (Card <-> Integrated Page Panel) ---
+    // --- 4. FLIP Shared-Element Morphing + Deep Link Hash + Escape Key ---
     const bentoGrid = document.getElementById('bento-grid');
     const detailPanel = document.getElementById('morph-detail-panel');
     const detailContent = document.getElementById('detail-content');
 
     function renderDetailMarkup(data) {
       const accent = accentMap[data.accent];
+      const liveStatsHtml = data.live
+        ? `
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-theme-muted">
+            ${data.live.language ? `<span class="px-2.5 py-1 rounded-full bg-theme-sub border border-theme">${data.live.language}</span>` : ''}
+            <span class="px-2.5 py-1 rounded-full bg-theme-sub border border-theme">★ ${data.live.stars} stars</span>
+            <span class="px-2.5 py-1 rounded-full bg-theme-sub border border-theme">⑂ ${data.live.forks} forks</span>
+            ${data.live.updated ? `<span class="px-2.5 py-1 rounded-full bg-theme-sub border border-theme">updated ${data.live.updated}</span>` : ''}
+          </div>
+        `
+        : '';
+
       return `
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-burgundy/12 pb-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-theme pb-5">
           <div class="flex flex-wrap items-center gap-3">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono border ${accent.badge}">
               <span class="w-1.5 h-1.5 rounded-full ${accent.dotBadge}"></span>
               ${data.tag}
             </span>
-            <h3 class="font-display text-2xl sm:text-3xl font-bold text-burgundy tracking-tight">
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-theme tracking-tight">
               ${data.title}
             </h3>
           </div>
@@ -1012,7 +1388,7 @@
           <button
             id="btn-morph-back"
             type="button"
-            class="morph-btn px-4 py-2 rounded-full bg-mint/45 hover:bg-crimson hover:text-cream border border-burgundy/15 text-burgundy text-xs font-mono"
+            class="morph-btn px-4 py-2 rounded-full bg-mint/45 hover:bg-crimson hover:text-cream border border-theme text-theme text-xs font-mono"
           >
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1021,28 +1397,30 @@
           </button>
         </div>
 
-        <p class="text-burgundy/80 text-base sm:text-lg leading-relaxed max-w-3xl">
-          ${data.summary}
+        <p class="text-theme-muted text-base sm:text-lg leading-relaxed max-w-3xl">
+          ${data.live && data.live.description ? data.live.description : data.summary}
         </p>
+
+        ${liveStatsHtml}
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           ${data.architecture
             .map(
               (item) => `
-            <div class="rounded-2xl bg-[#F4F9F2] border border-burgundy/10 p-4">
-              <div class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">${item.label}</div>
-              <div class="text-sm font-medium text-burgundy mt-1">${item.value}</div>
+            <div class="rounded-2xl bg-theme-sub border border-theme p-4">
+              <div class="font-mono text-[11px] uppercase tracking-wider text-theme-subtle">${item.label}</div>
+              <div class="text-sm font-medium text-theme mt-1">${item.value}</div>
             </div>
           `
             )
             .join('')}
         </div>
 
-        <div class="rounded-2xl bg-[#FAFCE8] border border-burgundy/12 p-5 sm:p-6">
+        <div class="rounded-2xl bg-theme-sub-alt border border-theme p-5 sm:p-6">
           <div class="font-mono text-xs uppercase tracking-widest text-crimson font-semibold mb-3">
             Highlight Arsitektur & Fitur
           </div>
-          <ul class="space-y-2.5 text-sm text-burgundy/85">
+          <ul class="space-y-2.5 text-sm text-theme-muted">
             ${data.highlights
               .map(
                 (h) => `
@@ -1061,17 +1439,17 @@
             href="${data.url}"
             target="_blank"
             rel="noopener noreferrer"
-            class="morph-btn px-6 py-3 rounded-full ${accent.btn} font-semibold text-sm shadow-lg shadow-burgundy/15"
+            class="morph-btn px-6 py-3 rounded-full ${accent.btn} font-semibold text-sm shadow-lg shadow-black/15"
           >
             <span>Buka Repository di GitHub</span>
             <span class="morph-extra font-mono text-xs">↗</span>
           </a>
-          <span class="font-mono text-xs text-burgundy/60 break-all">${data.url}</span>
+          <span class="font-mono text-xs text-theme-subtle break-all">${data.url}</span>
         </div>
       `;
     }
 
-    function openDetailPanel(card) {
+    function openDetailPanel(card, skipHash = false) {
       const repoKey = card.dataset.repo;
       const data = REPO_DATA[repoKey];
       if (!data) return;
@@ -1079,6 +1457,10 @@
       activeCardEl = card;
       card.style.transform = '';
       sceneBridge.setFocus(repoKey);
+
+      if (!skipHash) {
+        try { history.replaceState(null, '', `#repo=${encodeURIComponent(repoKey)}`); } catch (_) {}
+      }
 
       const accent = accentMap[data.accent];
       const firstRect = card.getBoundingClientRect();
@@ -1125,6 +1507,12 @@
       const targetCard = activeCardEl;
       sceneBridge.setFocus(null);
 
+      try {
+        if (window.location.hash.startsWith('#repo=')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (_) {}
+
       if (prefersReducedMotion || instant) {
         detailContent.classList.remove('show-content');
         detailPanel.classList.add('hidden');
@@ -1168,6 +1556,17 @@
       });
     }
 
+    function checkDeepLinkHash() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#repo=')) return;
+      const key = decodeURIComponent(hash.replace('#repo=', ''));
+      const targetCard = repoCards.find((c) => c.dataset.repo === key);
+      if (targetCard) {
+        document.getElementById('repositories').scrollIntoView({ behavior: 'auto' });
+        setTimeout(() => openDetailPanel(targetCard, true), 120);
+      }
+    }
+
     repoCards.forEach((card) => {
       card.addEventListener('click', () => openDetailPanel(card));
       card.addEventListener('keydown', (e) => {
@@ -1176,6 +1575,13 @@
           openDetailPanel(card);
         }
       });
+    });
+
+    // Keyboard shortcut: Escape closes open FLIP detail panel
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeCardEl) {
+        closeDetailPanel(false);
+      }
     });
 
     // --- 5. Scroll Reveal (IntersectionObserver) ---
