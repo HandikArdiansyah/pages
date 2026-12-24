@@ -35,6 +35,9 @@
     };
   </script>
 
+  <!-- Three.js (WebGL CDN for Fullscreen Scroll-Reactive 3D Field) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
   <style>
     :root {
       --bg-base: #FAFCE8;
@@ -59,31 +62,32 @@
       min-height: 100vh;
     }
 
-    /* Subtle Editorial Grid Background */
-    .editorial-grid {
-      background-image:
-        linear-gradient(to right, rgba(74, 20, 20, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(74, 20, 20, 0.055) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 55%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 55%, transparent 100%);
+    /* Fullscreen 3D Background Stage */
+    #bg-3d-stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
     }
 
-    /* Ambient Glow Blobs */
-    @keyframes floatSlow {
-      0%, 100% { transform: translate(0px, 0px) scale(1); }
-      50% { transform: translate(24px, -18px) scale(1.06); }
-    }
-    .ambient-orb {
-      animation: floatSlow 14s ease-in-out infinite;
+    /* Subtle Editorial Grid Overlay */
+    .editorial-grid {
+      background-image:
+        linear-gradient(to right, rgba(74, 20, 20, 0.048) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(74, 20, 20, 0.048) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 58%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 72% at 50% 0%, #000 58%, transparent 100%);
     }
 
     /* Floating Navigation Pill & Active Slider */
     .nav-pill-track {
-      background: rgba(255, 255, 250, 0.85);
+      background: rgba(255, 255, 250, 0.84);
       border: 1px solid rgba(74, 20, 20, 0.16);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
 
     #nav-indicator,
@@ -93,17 +97,20 @@
                   opacity 0.25s ease;
     }
 
-    /* Bento Card with Light-Mode Mouse-Follow Spotlight */
+    /* Bento Card with Tag-Matched Mouse-Follow Spotlight + 3D Perspective Tilt */
     .bento-card {
       position: relative;
-      background: linear-gradient(180deg, rgba(255, 255, 252, 0.96) 0%, rgba(244, 249, 242, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 252, 0.92) 0%, rgba(244, 249, 242, 0.86) 100%);
       border: 1px solid var(--border-subtle);
       overflow: hidden;
-      box-shadow: 0 10px 30px -18px rgba(74, 20, 20, 0.2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 14px 36px -18px rgba(74, 20, 20, 0.24);
+      transform-style: preserve-3d;
       transition:
         border-color 0.35s ease,
         box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
@@ -114,9 +121,9 @@
       border-radius: inherit;
       padding: 1.5px;
       background: radial-gradient(
-        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        var(--glow-color, rgba(201, 78, 78, 0.55)),
-        transparent 60%
+        460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--glow-color, rgba(183, 218, 187, 0.9)),
+        transparent 62%
       );
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor;
@@ -131,9 +138,9 @@
       position: absolute;
       inset: 0;
       background: radial-gradient(
-        340px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        var(--spot-color, rgba(183, 218, 187, 0.28)),
-        transparent 65%
+        380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--spot-color, rgba(183, 218, 187, 0.42)),
+        transparent 68%
       );
       opacity: 0;
       transition: opacity 0.35s ease;
@@ -146,8 +153,8 @@
     }
 
     .bento-card:hover {
-      border-color: rgba(74, 20, 20, 0.28);
-      box-shadow: 0 22px 46px -22px rgba(74, 20, 20, 0.28);
+      border-color: rgba(74, 20, 20, 0.32);
+      box-shadow: 0 28px 58px -22px rgba(74, 20, 20, 0.34);
     }
 
     /* Morphing CTA Button (Pill -> Expanded Bar) */
@@ -201,9 +208,9 @@
     /* Scroll Reveal */
     .reveal {
       opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(24px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .reveal.is-visible {
       opacity: 1;
@@ -278,11 +285,10 @@
 </head>
 <body class="antialiased selection:bg-mint/70 selection:text-burgundy">
 
-  <!-- Background Atmosphere -->
+  <!-- Fullscreen Scroll-Reactive 3D Field + Editorial Grid -->
   <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <canvas id="bg-3d-stage" aria-hidden="true"></canvas>
     <div class="editorial-grid absolute inset-0"></div>
-    <div class="ambient-orb absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-mint/55 blur-[110px]" style="animation-delay: -5s;"></div>
-    <div class="ambient-orb absolute bottom-0 left-10 w-[24rem] h-[24rem] rounded-full bg-crimson/12 blur-[110px]" style="animation-delay: -9s;"></div>
   </div>
 
   <!-- 1. Floating Header / Navigation Pill -->
@@ -390,12 +396,16 @@
       </div>
 
       <!-- Compact Summary Strip -->
-      <div class="grid grid-cols-2 gap-3 sm:gap-4 mt-10">
-        <div class="rounded-2xl bg-white/80 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mt-10">
+        <div class="rounded-2xl bg-white/82 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
           <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Repositories</span>
           <span class="font-display text-2xl font-bold text-burgundy">03 <span class="text-xs font-mono font-normal text-crimson">featured</span></span>
         </div>
-        <div class="rounded-2xl bg-cream/65 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1">
+        <div class="rounded-2xl bg-mint/40 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Core Focus</span>
+          <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Inventory & Admin UI</span>
+        </div>
+        <div class="col-span-2 sm:col-span-1 rounded-2xl bg-cream/70 border border-burgundy/12 shadow-sm p-4 flex flex-col gap-1 backdrop-blur-md">
           <span class="font-mono text-[11px] uppercase tracking-wider text-burgundy/60">Lab Status</span>
           <span class="font-display text-lg sm:text-xl font-semibold text-burgundy">Active Documentation</span>
         </div>
@@ -415,7 +425,7 @@
         <!-- Sliding Filter Pill -->
         <div
           id="filter-container"
-          class="relative inline-flex items-center p-1 rounded-full bg-white/85 border border-burgundy/15 shadow-sm self-start sm:self-auto"
+          class="relative inline-flex items-center p-1 rounded-full bg-white/85 border border-burgundy/15 shadow-sm self-start sm:self-auto backdrop-blur-md"
           role="tablist"
           aria-label="Filter Repositories"
         >
@@ -439,7 +449,7 @@
       <!-- Bento Grid Container -->
       <div id="bento-grid" class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 relative">
 
-        <!-- REPO 1: raw-material-inventory -->
+        <!-- REPO 1: raw-material-inventory (Tag Hijau -> Spotlight Hijau) -->
         <article
           id="card-raw-material"
           data-repo="raw-material-inventory"
@@ -447,8 +457,8 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail raw-material-inventory"
-          style="--glow-color: rgba(74, 20, 20, 0.32); --spot-color: rgba(183, 218, 187, 0.35);"
-          class="bento-card repo-card md:col-span-7 rounded-3xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[270px] focus:outline-none focus:ring-2 focus:ring-crimson/60"
+          style="--glow-color: rgba(183, 218, 187, 0.95); --spot-color: rgba(183, 218, 187, 0.44);"
+          class="bento-card repo-card md:col-span-7 rounded-3xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[270px] focus:outline-none focus:ring-2 focus:ring-mint"
         >
           <div>
             <div class="flex items-center justify-between gap-3 mb-4">
@@ -473,7 +483,7 @@
           </div>
 
           <!-- Mini Stock Flow Visual -->
-          <div class="mt-6 rounded-2xl bg-[#EEF5EC] border border-burgundy/10 p-4">
+          <div class="mt-6 rounded-2xl bg-[#EEF5EC]/90 border border-burgundy/10 p-4">
             <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
               <span>Material Flow Pipeline</span>
               <span class="text-burgundy font-semibold">IN → STOCK → OUT</span>
@@ -482,7 +492,7 @@
               <path d="M10 22 L120 22 L240 22 L350 22" stroke="rgba(74,20,20,0.16)" stroke-width="3" fill="none" stroke-linecap="round"/>
               <path d="M10 22 L350 22" stroke="#4A1414" stroke-width="3" fill="none" stroke-linecap="round" class="flow-line"/>
               <circle cx="20" cy="22" r="7" fill="#FFFFFF" stroke="#4A1414" stroke-width="2.5"/>
-              <circle cx="180" cy="22" r="9" fill="#F8FCAC" stroke="#4A1414" stroke-width="2.5"/>
+              <circle cx="180" cy="22" r="9" fill="#B7DABB" stroke="#4A1414" stroke-width="2.5"/>
               <circle cx="340" cy="22" r="7" fill="#C94E4E" stroke="#4A1414" stroke-width="2"/>
             </svg>
             <div class="flex justify-between text-[10px] font-mono text-burgundy/65 mt-1">
@@ -493,7 +503,7 @@
           </div>
         </article>
 
-        <!-- REPO 2: adminlte -->
+        <!-- REPO 2: adminlte (Tag Merah -> Spotlight Merah) -->
         <article
           id="card-adminlte"
           data-repo="adminlte"
@@ -501,7 +511,7 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail adminlte"
-          style="--glow-color: rgba(201, 78, 78, 0.5); --spot-color: rgba(201, 78, 78, 0.12);"
+          style="--glow-color: rgba(201, 78, 78, 0.92); --spot-color: rgba(201, 78, 78, 0.34);"
           class="bento-card repo-card md:col-span-5 rounded-3xl p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[270px] focus:outline-none focus:ring-2 focus:ring-crimson/70"
         >
           <div>
@@ -527,7 +537,7 @@
           </div>
 
           <!-- Mini Dashboard Bars Visual -->
-          <div class="mt-6 rounded-2xl bg-[#FAF6EB] border border-burgundy/10 p-4">
+          <div class="mt-6 rounded-2xl bg-[#FAF6EB]/90 border border-burgundy/10 p-4">
             <div class="flex items-center justify-between text-[11px] font-mono text-burgundy/75 mb-3">
               <span>Panel Telemetry</span>
               <span class="text-crimson font-semibold">UI Modules</span>
@@ -543,7 +553,7 @@
           </div>
         </article>
 
-        <!-- REPO 3: installation-lab -->
+        <!-- REPO 3: installation-lab (Tag Kuning -> Spotlight Kuning) -->
         <article
           id="card-installation-lab"
           data-repo="installation-lab"
@@ -551,8 +561,8 @@
           tabindex="0"
           role="button"
           aria-label="Buka detail installation-lab"
-          style="--glow-color: rgba(201, 78, 78, 0.4); --spot-color: rgba(183, 218, 187, 0.28);"
-          class="bento-card repo-card md:col-span-12 rounded-3xl p-6 sm:p-7 cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 items-center focus:outline-none focus:ring-2 focus:ring-crimson/60"
+          style="--glow-color: rgba(235, 242, 130, 0.98); --spot-color: rgba(248, 252, 172, 0.56);"
+          class="bento-card repo-card md:col-span-12 rounded-3xl p-6 sm:p-7 cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 items-center focus:outline-none focus:ring-2 focus:ring-burgundy/40"
         >
           <div class="lg:col-span-7">
             <div class="flex items-center justify-between sm:justify-start gap-4 mb-4">
@@ -577,7 +587,7 @@
           </div>
 
           <!-- Mini Terminal / Lab Pulse -->
-          <div class="lg:col-span-5 rounded-2xl bg-[#FBFDF1] border border-burgundy/15 p-4 font-mono text-xs leading-relaxed shadow-inner">
+          <div class="lg:col-span-5 rounded-2xl bg-[#FBFDF1]/95 border border-burgundy/15 p-4 font-mono text-xs leading-relaxed shadow-inner">
             <div class="flex items-center gap-1.5 mb-3 pb-2 border-b border-burgundy/10">
               <span class="w-2.5 h-2.5 rounded-full bg-crimson"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-cream border border-burgundy/25"></span>
@@ -605,7 +615,7 @@
   </main>
 
   <!-- 5. Minimal Footer -->
-  <footer class="relative z-10 border-t border-burgundy/12 mt-8">
+  <footer class="relative z-10 border-t border-burgundy/12 mt-8 backdrop-blur-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-center">
       <a
         href="https://github.com/HandikArdiansyah"
@@ -709,6 +719,92 @@
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    // Shared 3D synchronization bridge for Bento Cards & Fullscreen Scroll-Reactive 3D Field
+    const sceneBridge = {
+      focusRepo: null,
+      scrollProgress: 0,
+      pulseEnergy: 0,
+      setFocus(repoKey) {
+        this.focusRepo = repoKey;
+        this.pulseEnergy = repoKey ? 1.0 : 0.0;
+      },
+    };
+
+    // --- 0. Fullscreen Scroll-Reactive 3D Field (Synchronized with Bento Card Focus) ---
+    (function initAmbient3D() {
+      const canvas = document.getElementById('bg-3d-stage');
+      if (!canvas || typeof THREE === 'undefined' || prefersReducedMotion) return;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 12;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+      const count = 200;
+      const positions = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 26;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 18;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 14;
+      }
+
+      const fieldMat = new THREE.PointsMaterial({
+        color: 0x4a1414,
+        size: 0.058,
+        transparent: true,
+        opacity: 0.16,
+      });
+      const field = new THREE.Points(
+        new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(positions, 3)),
+        fieldMat
+      );
+      scene.add(field);
+
+      let mouseX = 0;
+      let mouseY = 0;
+      window.addEventListener('pointermove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }, { passive: true });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+      });
+
+      const colorDefault = new THREE.Color(0x4a1414);
+      const colorMint = new THREE.Color(0x78b587);
+      const colorCrimson = new THREE.Color(0xc94e4e);
+      const colorYellow = new THREE.Color(0xd9e06e);
+
+      const clock = new THREE.Clock();
+      function tick() {
+        const t = clock.getElapsedTime();
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        sceneBridge.scrollProgress = window.scrollY / maxScroll;
+
+        let targetColor = colorDefault;
+        if (sceneBridge.focusRepo === 'raw-material-inventory') targetColor = colorMint;
+        else if (sceneBridge.focusRepo === 'adminlte') targetColor = colorCrimson;
+        else if (sceneBridge.focusRepo === 'installation-lab') targetColor = colorYellow;
+
+        fieldMat.color.lerp(targetColor, 0.08);
+        fieldMat.opacity = 0.15 + sceneBridge.pulseEnergy * 0.12;
+
+        field.rotation.y = t * 0.018 + mouseX * 0.14;
+        field.rotation.x = sceneBridge.scrollProgress * 0.35 + mouseY * 0.08;
+        field.position.y = -sceneBridge.scrollProgress * 2.2;
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
     // --- 1. Sliding Pill Helper ---
     function moveSlider(indicator, activeBtn, container) {
       if (!indicator || !activeBtn || !container) return;
@@ -764,7 +860,6 @@
       const viewportHeight = window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
 
-      // If near the very bottom of the page, highlight the last section
       if (scrollY + viewportHeight >= docHeight - 60) {
         const lastBtn = navButtons[navButtons.length - 1];
         if (lastBtn && !lastBtn.classList.contains('text-cream')) {
@@ -773,7 +868,6 @@
         return;
       }
 
-      // Trigger line ~35% from top of viewport
       const triggerLine = scrollY + viewportHeight * 0.35;
       let activeIndex = 0;
 
@@ -836,7 +930,6 @@
       btn.addEventListener('click', () => setActiveFilter(btn));
     });
 
-    // Initialize sliders on load & resize
     function initSliders() {
       const currentNav = navButtons.find((b) => b.classList.contains('text-cream')) || navButtons[0];
       moveSlider(navIndicator, currentNav, navContainer);
@@ -851,12 +944,33 @@
       moveSlider(filterIndicator, currentFilter, filterContainer);
     });
 
-    // --- 2. Mouse-Follow Spotlight Glow on Bento Cards ---
+    // --- 2. Tag-Matched Spotlight Glow + 3D Perspective Tilt on Bento Cards ---
     repoCards.forEach((card) => {
       card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+
+        if (!prefersReducedMotion && activeCardEl !== card) {
+          const rx = ((y / rect.height) - 0.5) * -7;
+          const ry = ((x / rect.width) - 0.5) * 7;
+          card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+        }
+      });
+
+      card.addEventListener('mouseenter', () => {
+        sceneBridge.setFocus(card.dataset.repo);
+      });
+
+      card.addEventListener('mouseleave', () => {
+        if (activeCardEl !== card) {
+          card.style.transform = '';
+        }
+        if (!activeCardEl) {
+          sceneBridge.setFocus(null);
+        }
       });
     });
 
@@ -963,8 +1077,10 @@
       if (!data) return;
 
       activeCardEl = card;
-      const accent = accentMap[data.accent];
+      card.style.transform = '';
+      sceneBridge.setFocus(repoKey);
 
+      const accent = accentMap[data.accent];
       const firstRect = card.getBoundingClientRect();
 
       detailContent.classList.remove('show-content');
@@ -982,7 +1098,6 @@
       }
 
       const lastRect = detailPanel.getBoundingClientRect();
-
       const deltaX = firstRect.left - lastRect.left;
       const deltaY = firstRect.top - lastRect.top;
       const scaleX = firstRect.width / lastRect.width;
@@ -1008,6 +1123,7 @@
     function closeDetailPanel(instant = false) {
       if (!activeCardEl) return;
       const targetCard = activeCardEl;
+      sceneBridge.setFocus(null);
 
       if (prefersReducedMotion || instant) {
         detailContent.classList.remove('show-content');
@@ -1019,7 +1135,6 @@
       }
 
       detailContent.classList.remove('show-content');
-
       const firstRect = detailPanel.getBoundingClientRect();
 
       bentoGrid.classList.remove('hidden');
